@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Enquiries</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f5f4f8;color:#1f1d2b}
+  header{background:#1f1d2b;color:#fff;padding:16px 24px;display:flex;justify-content:space-between;align-items:center}
+  header h1{font-size:18px;margin:0} header button{background:#fff2;border:0;color:#fff;padding:6px 12px;border-radius:6px;cursor:pointer}
+  .wrap{display:grid;grid-template-columns:1fr 380px;gap:16px;padding:16px 24px}
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px #0001}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #eee;vertical-align:top}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#777;background:#fafafa}
+  tr.sel{background:#f0edff} tr{cursor:pointer}
+  .tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;background:#eee}
+  .hot{background:#ffe1e1;color:#a40000} .web{background:#e7f0ff} .whatsapp{background:#ddf7e3}
+  select{font:inherit;padding:2px 4px}
+  aside{background:#fff;border-radius:10px;box-shadow:0 1px 3px #0001;padding:12px;max-height:calc(100vh - 100px);overflow-y:auto}
+  .m{padding:8px 10px;border-radius:10px;margin:6px 0;white-space:pre-wrap} .user{background:#eef} .assistant{background:#f6f6f6}
+  .empty{color:#888;padding:24px;text-align:center}
+  @media(max-width:900px){.wrap{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>Enquiries</h1><button id="refresh">Refresh</button></header>
+<div class="wrap">
+  <div>
+    <table>
+      <thead><tr><th>Customer</th><th>Wedding</th><th>Interest</th><th>Channel</th><th>Status</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+    </table>
+  </div>
+  <aside id="chat"><div class="empty">Select an enquiry to read the chat.</div></aside>
+</div>
+<script>
+const STATUSES = ["new","contacted","quoted","booked","lost"];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function load() {
+  const leads = await fetch("/api/admin/leads").then(r => r.json());
+  const rows = document.getElementById("rows");
+  if (!leads.length) { rows.innerHTML = '<tr><td colspan="5" class="empty">No enquiries yet.</td></tr>'; return; }
+  rows.innerHTML = leads.map(l => `
+    <tr data-conv="${esc(l.conversation_id)}">
+      <td><b>${esc(l.name || "Unknown")}</b>${l.handoff_requested ? ' <span class="tag hot">Needs you</span>' : ""}<br>${esc(l.phone)} ${esc(l.email)}</td>
+      <td>${esc(l.event_type)} ${esc(l.event_date)}<br>${esc(l.venue_city)}${l.guest_count ? " · " + esc(l.guest_count) + " guests" : ""}</td>
+      <td>${esc(l.package_interest)}${l.budget ? "<br>Budget: " + esc(l.budget) : ""}${l.notes ? "<br><small>" + esc(l.notes) + "</small>" : ""}</td>
+      <td><span class="tag ${esc(l.channel)}">${esc(l.channel)}</span></td>
+      <td><select data-id="${esc(l.id)}">${STATUSES.map(s => `<option ${s === l.status ? "selected" : ""}>${s}</option>`).join("")}</select></td>
+    </tr>`).join("");
+}
+document.getElementById("rows").addEventListener("change", async (e) => {
+  if (e.target.tagName !== "SELECT") return;
+  await fetch(`/api/admin/leads/${e.target.dataset.id}/status`, { method: "POST", headers: {"content-type":"application/json"}, body: JSON.stringify({ status: e.target.value }) });
+});
+document.getElementById("rows").addEventListener("click", async (e) => {
+  if (e.target.tagName === "SELECT") return;
+  const tr = e.target.closest("tr[data-conv]"); if (!tr) return;
+  document.querySelectorAll("tr.sel").forEach(r => r.classList.remove("sel")); tr.classList.add("sel");
+  const msgs = await fetch(`/api/admin/conversations/${tr.dataset.conv}`).then(r => r.json());
+  document.getElementById("chat").innerHTML = msgs.map(m => `<div class="m ${m.role}">${esc(m.text)}</div>`).join("") || '<div class="empty">No messages.</div>';
+});
+document.getElementById("refresh").onclick = load;
+load(); setInterval(load, 30000);
+</script>
+</body>
+</html>

@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wedding studio AI assistant demo</title>
+<meta name="claude:search" content="An interactive demo of an AI enquiry assistant for a wedding photography studio. Visitors chat with the assistant on a sample studio website, browse the photography team's portfolio albums, and see captured enquiries in the studio's inbox. Wine and gold wedding styling with a chat widget, album gallery and lead table, similar to a studio CRM.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16090f);--ink:light-dark(#231418,#f6ece8);--soft:light-dark(#6d5a5f,#c9b5b9);
+--wine:#4a1528;--wine2:light-dark(#6b1f3a,#8a2c4d);--gold:#d9a441;--line:light-dark(#eadfe1,#3a2129);
+--card:light-dark(#ffffff,#22111a);--tint:light-dark(#f8f1f2,#1d0d14);--ok:#2f7d4f;--hot:#c0392b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+a{color:inherit}
+.scroll{overflow-x:auto}
+
+/* demo bar */
+.bar{position:sticky;top:0;z-index:40;background:#14070c;color:#f6ece8;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px 16px}
+.bar .who{font-size:13px;opacity:.85;flex:1 1 240px}
+.bar .who b{color:var(--gold)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs a{text-decoration:none;padding:10px 14px;border-radius:999px;font-size:14px;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.tabs a[aria-current=page]{background:var(--gold);color:#231418}
+.tabs a:not([aria-current=page]):hover{background:#ffffff1a}
+
+.view{display:none}.view.on{display:block}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+/* site */
+.nav{background:var(--wine);color:#fff}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:16px;flex-wrap:wrap}
+.logo{font-family:"Cormorant Garamond",serif;font-size:26px;font-weight:700;letter-spacing:.01em}
+.logo span{color:var(--gold)}
+.nav nav{display:flex;gap:18px;font-size:14px;flex-wrap:wrap}
+.nav nav a{text-decoration:none;opacity:.9}
+.hero{background:var(--wine);color:#fff;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center;padding-block:40px 56px}
+.hero h1{font-size:clamp(40px,6vw,64px);font-weight:600}
+.hero p{font-size:18px;opacity:.9;max-width:34em}
+.hero .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.btn{border:0;border-radius:999px;padding:12px 20px;font-weight:700;min-height:44px;text-decoration:none;display:inline-flex;align-items:center}
+.btn.gold{background:var(--gold);color:#231418}
+.btn.ghost{background:#ffffff1f;color:#fff}
+.hero svg{width:100%;height:auto;border-radius:18px;display:block}
+.sec{padding:56px 0}
+.sec h2{font-size:clamp(32px,4vw,44px);margin-bottom:8px}
+.sec .lede{color:var(--soft);margin:0 0 28px;max-width:40em}
+.pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}
+.pk article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column}
+.pk article.pop{border-color:var(--gold);box-shadow:0 10px 30px #d9a44133}
+.pk h3{font-size:28px}
+.pk .price{font-size:30px;font-weight:700;color:var(--wine2);margin:6px 0}
+.pk .tag{align-self:flex-start;background:var(--gold);color:#231418;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+.pk ul{padding-left:18px;margin:10px 0 0;color:var(--soft);font-size:15px}
+.band{background:var(--tint)}
+.foot{background:#14070c;color:#d9c9cc;padding:28px 0;font-size:14px}
+.note{font-size:13px;color:var(--soft)}
+
+/* chat widget */
+.fab{position:fixed;right:20px;bottom:20px;width:64px;height:64px;border-radius:50%;border:0;background:var(--gold);color:#231418;box-shadow:0 8px 24px #0005;z-index:30;display:grid;place-items:center}
+.fab svg{width:28px;height:28px}
+.chat{position:fixed;right:20px;bottom:96px;width:380px;max-width:calc(100vw - 24px);height:min(600px,calc(100vh - 160px));background:var(--card);border-radius:18px;box-shadow:0 20px 60px #0006;display:none;flex-direction:column;overflow:hidden;z-index:31;border:1px solid var(--line)}
+.chat.open{display:flex}
+.chat header{background:var(--wine);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.chat header .av{width:40px;height:40px;border-radius:50%;background:var(--gold);color:#231418;display:grid;place-items:center;font-family:"Cormorant Garamond",serif;font-weight:700;font-size:20px;flex:none}
+.chat header b{display:block}
+.chat header small{opacity:.8;font-size:12px}
+.chat header button{margin-left:auto;background:#ffffff1f;border:0;color:#fff;width:36px;height:36px;border-radius:50%;font-size:20px}
+.log{flex:1;overflow-y:auto;padding:14px;background:var(--tint);display:flex;flex-direction:column;gap:8px}
+.msg{max-width:86%;padding:9px 13px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.msg.bot{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:5px;align-self:flex-start}
+.msg.me{background:var(--wine2);color:#fff;border-bottom-right-radius:5px;align-self:flex-end}
+.msg.sys{align-self:center;background:none;color:var(--soft);font-size:12px;padding:2px}
+.msg .alb{display:inline-flex;margin:6px 6px 0 0;border:1px solid var(--gold);background:none;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink)}
+.typing span{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--soft);margin-right:3px;animation:b 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,100%{opacity:.3}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.typing span{animation:none}}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-top:1px solid var(--line);background:var(--card)}
+.chips button{flex:none;border:1px solid var(--line);background:var(--tint);border-radius:999px;padding:8px 12px;font-size:13px;min-height:36px}
+.chat form{display:flex;border-top:1px solid var(--line)}
+.chat input{flex:1;border:0;padding:14px;font-size:16px;background:var(--card);outline:none}
+.chat form button{border:0;background:none;color:var(--wine2);font-weight:700;padding:0 16px;min-width:64px}
+:root[data-theme=dark] .chat form button{color:var(--gold)}
+.mode{font-size:11px;padding:4px 12px;background:var(--card);color:var(--soft);border-top:1px solid var(--line)}
+
+/* portfolio */
+.phead{background:var(--wine);color:#fff;padding:44px 0 36px}
+.phead h1{font-size:clamp(38px,5vw,56px)}
+.phead p{opacity:.85;margin:6px 0 0}
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.mem{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px;text-align:left;display:block;width:100%}
+.mem[aria-pressed=true]{border-color:var(--gold)}
+.mem .top{display:flex;gap:12px;align-items:center}
+.mem .ph{width:60px;height:60px;border-radius:50%;flex:none;display:grid;place-items:center;font-family:"Cormorant Garamond",serif;font-size:26px;font-weight:700;color:#fff}
+.mem b{display:block;font-size:17px}
+.mem .role{color:var(--wine2);font-size:13px;font-weight:600}
+:root[data-theme=dark] .mem .role{color:var(--gold)}
+.mem p{margin:10px 0 8px;color:var(--soft);font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:12px;background:var(--tint);border:1px solid var(--line);padding:2px 9px;border-radius:999px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.filters button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;min-height:44px;text-transform:capitalize}
+.filters button[aria-pressed=true]{background:var(--wine2);border-color:var(--wine2);color:#fff}
+.albums{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:18px}
+.al{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;padding:0;text-align:left;display:block;width:100%}
+.al img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}
+.al div{padding:12px 14px}
+.al b{font-family:"Cormorant Garamond",serif;font-size:22px;display:block}
+.al small{color:var(--soft)}
+.modal{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;display:none}
+.modal.open{display:block}
+.modal .mbar{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;gap:12px;align-items:center;z-index:2}
+.modal .mbar button{border:0;background:var(--tint);border-radius:10px;padding:10px 14px;min-height:44px;font-weight:600}
+.modal h2{font-size:clamp(34px,4.5vw,48px)}
+.mason{columns:3 280px;column-gap:12px;padding-bottom:40px}
+.mason button{display:block;width:100%;border:0;padding:0;margin:0 0 12px;background:none;break-inside:avoid;cursor:zoom-in}
+.mason img{width:100%;display:block;border-radius:10px}
+.lb{position:fixed;inset:0;z-index:60;background:#000e;display:none;align-items:center;justify-content:center}
+.lb.open{display:flex}
+.lb img{max-width:92vw;max-height:84vh;border-radius:6px}
+.lb button{position:absolute;border:0;background:#ffffff26;color:#fff;width:48px;height:48px;border-radius:50%;font-size:26px}
+.lb .x{top:16px;right:16px}.lb .p{left:12px;top:50%}.lb .n{right:12px;top:50%}
+.lb .cap{position:absolute;bottom:16px;color:#fff;opacity:.85}
+
+/* inbox */
+.ihead{background:var(--wine);color:#fff;padding:36px 0 28px}
+.ihead h1{font-size:clamp(34px,4.5vw,48px)}
+.stats{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:18px}
+.stats div b{display:block;font-size:32px;font-weight:700;color:var(--gold);line-height:1.2}
+.stats div span{font-size:13px;opacity:.85}
+.inbox{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;padding:24px 0 60px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+th{font-size:12px;color:var(--soft);font-weight:600;background:var(--tint)}
+tbody tr{cursor:pointer}
+tbody tr[aria-selected=true]{background:var(--tint)}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;margin-top:4px}
+.pill.hot{background:#c0392b22;color:var(--hot)}
+.pill.new{background:#d9a44133;color:light-dark(#8a5d12,#e7bf6e)}
+.pill.web{background:var(--tint);border:1px solid var(--line)}
+td select{border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--card);font-size:14px}
+.trans{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;align-self:start;position:sticky;top:76px;max-height:calc(100vh - 100px);overflow-y:auto}
+.trans h3{font-size:26px;margin-bottom:4px}
+.trans .facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:14px;margin:10px 0 14px}
+.trans .facts dt{color:var(--soft)}.trans .facts dd{margin:0}
+.trans .t{display:flex;flex-direction:column;gap:6px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14070c;color:#fff;padding:12px 18px;border-radius:12px;box-shadow:0 10px 30px #0006;z-index:70;font-size:14px;display:none;max-width:calc(100vw - 32px)}
+.toast.on{display:block}
+.toast b{color:var(--gold)}
+@media(max-width:820px){.hero .wrap,.inbox{grid-template-columns:minmax(0,1fr)}.trans{position:static;max-height:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="bar">
+  <div class="who"><b>Chromolog</b> · AI enquiry assistant demo for a wedding studio</div>
+  <nav class="tabs" aria-label="Demo views">
+    <a href="#website">Studio website</a>
+    <a href="#portfolio">Team portfolio</a>
+    <a href="#inbox">Studio inbox <span id="inboxCount"></span></a>
+  </nav>
+</div>
+
+<!-- WEBSITE -->
+<section class="view" id="v-website">
+  <div class="nav"><div class="wrap"><div class="logo">Golden <span>Frame</span> Weddings</div>
+    <nav><a href="#website">Home</a><a href="#portfolio">Our work</a><a href="#packages" data-scroll="packages">Packages</a><a href="#website" data-chat>Enquire</a></nav></div></div>
+  <div class="hero"><div class="wrap">
+    <div>
+      <h1>Your wedding, told the way it felt.</h1>
+      <p>Candid photography and films across Kerala and beyond. Ask our assistant about packages, prices or your date. It replies instantly, any time of day.</p>
+      <div class="cta"><button class="btn gold" data-chat>Chat with us</button><a class="btn ghost" href="#portfolio">See our work</a></div>
+    </div>
+    <svg viewBox="0 0 640 440" role="img" aria-label="Illustration of a couple under a floral wedding arch at sunset beside palm trees">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0a17"/><stop offset=".55" stop-color="#a8424f"/><stop offset="1" stop-color="#f0b46a"/></linearGradient>
+        <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e59f62"/><stop offset="1" stop-color="#5b1a2c"/></linearGradient>
+      </defs>
+      <rect width="640" height="440" fill="url(#sky)"/>
+      <circle cx="320" cy="300" r="78" fill="#ffd38a" opacity=".9"/>
+      <rect y="300" width="640" height="140" fill="url(#water)"/>
+      <g fill="#ffd38a" opacity=".35"><rect x="250" y="318" width="140" height="3"/><rect x="270" y="334" width="100" height="3"/><rect x="290" y="350" width="60" height="3"/></g>
+      <g fill="#1a0610">
+        <path d="M70 440 C80 360 92 300 112 230 L120 232 C102 300 94 362 90 440Z"/>
+        <path d="M116 232 c-40-10-70 0-92 18 c34-6 58-6 90-12z M116 232 c-20-30-48-44-78-46 c26 14 44 26 72 50z M116 232 c10-34 34-56 66-62 c-24 18-38 34-58 64z M116 232 c38-8 70 4 92 26 c-34-8-58-12-90-20z"/>
+        <path d="M560 440 C552 372 538 318 520 262 L528 260 C546 316 562 372 576 440Z"/>
+        <path d="M524 262 c34-14 64-8 88 8 c-32-2-56 0-86 0z M524 262 c-12-30-36-48-66-56 c22 18 38 32 60 60z M524 262 c-36-4-64 10-82 34 c30-12 52-18 80-28z"/>
+        <rect x="0" y="392" width="640" height="48"/>
+      </g>
+      <g stroke="#d9a441" stroke-width="7" fill="none"><path d="M220 392 V230 a100 100 0 0 1 200 0 V392"/></g>
+      <g fill="#f7d1d8"><circle cx="220" cy="236" r="10"/><circle cx="236" cy="190" r="12"/><circle cx="262" cy="160" r="10"/><circle cx="300" cy="138" r="12"/><circle cx="340" cy="136" r="10"/><circle cx="378" cy="156" r="12"/><circle cx="404" cy="188" r="10"/><circle cx="420" cy="232" r="12"/></g>
+      <g fill="#d9a441"><circle cx="228" cy="212" r="6"/><circle cx="282" cy="146" r="6"/><circle cx="360" cy="142" r="6"/><circle cx="412" cy="208" r="6"/></g>
+      <g fill="#1a0610">
+        <circle cx="296" cy="286" r="14"/><path d="M282 300 h28 l6 92 h-40z"/>
+        <circle cx="344" cy="284" r="13"/><path d="M332 296 c6-4 18-4 24 0 l18 96 h-60z"/>
+        <path d="M356 300 c14 10 22 30 24 92 h-10 c-2-50-8-72-18-84z" opacity=".8"/>
+      </g>
+    </svg>
+  </div></div>
+  <div class="sec" id="packages"><div class="wrap">
+    <h2>Packages</h2>
+    <p class="lede">Starting prices. Every package can be tailored, and the assistant can check your date right away.</p>
+    <div class="pk" id="pk"></div>
+    <p class="note" style="margin-top:14px">Sample studio, packages and prices for this demo.</p>
+  </div></div>
+  <div class="sec band"><div class="wrap">
+    <h2>How the assistant helps the studio</h2>
+    <div class="pk" style="margin-top:20px">
+      <article><h3>Instant replies</h3><p>Answers packages, prices, policies and availability on the website and WhatsApp, in English, Malayalam or Hindi.</p></article>
+      <article><h3>Never loses a lead</h3><p>Collects names, dates, venue, budget and phone number, and files each enquiry in the studio inbox.</p></article>
+      <article><h3>Hands over at the right time</h3><p>Alerts the photographer the moment a couple is ready to book or asks for a person.</p></article>
+    </div>
+  </div></div>
+  <div class="foot"><div class="wrap">Golden Frame Weddings · Kochi, Kerala · sample studio built by Chromolog for demonstration</div></div>
+</section>
+
+<!-- PORTFOLIO -->
+<section class="view" id="v-portfolio">
+  <div class="phead"><div class="wrap"><h1>Our work</h1><p>Meet the team, then browse weddings we've captured. Tap a photographer to see only their albums.</p></div></div>
+  <div class="sec" style="padding-top:36px"><div class="wrap">
+    <h2 style="font-size:34px;margin-bottom:16px">Meet the team</h2>
+    <div class="team" id="team"></div>
+    <h2 id="alTitle" style="font-size:34px;margin:40px 0 16px">Weddings and shoots</h2>
+    <div class="filters" id="filters" role="group" aria-label="Filter albums"></div>
+    <div class="albums" id="albums"></div>
+    <p class="note" style="margin-top:16px">Sample team and placeholder photos. The studio's real albums go here.</p>
+  </div></div>
+</section>
+
+<!-- INBOX -->
+<section class="view" id="v-inbox">
+  <div class="ihead"><div class="wrap"><h1>Studio inbox</h1>
+    <div class="stats" id="stats"></div></div></div>
+  <div class="wrap"><div class="inbox">
+    <div class="scroll"><table class="stack"><thead><tr><th>Couple</th><th>Wedding</th><th>Interest</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table>
+      <p class="note">Three sample enquiries, plus any you create by chatting on the website tab. Your chats stay in this browser only.</p></div>
+    <aside class="trans" id="trans"><p class="note">Select an enquiry to read the chat.</p></aside>
+  </div></div>
+</section>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="mbar"><button id="mBack">← All work</button><span id="mBarTitle"></span></div>
+  <div class="wrap"><h2 id="mTitle" style="margin-top:24px"></h2><p id="mMeta" class="note" style="font-size:15px"></p><p id="mDesc"></p><div class="mason" id="mImgs"></div></div>
+</div>
+<div class="lb" id="lb" role="dialog" aria-label="Photo viewer"><button class="x" aria-label="Close">×</button><button class="p" aria-label="Previous photo">‹</button><img alt=""><button class="n" aria-label="Next photo">›</button><div class="cap"></div></div>
+
+<button class="fab" id="fab" aria-label="Open chat"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg></button>
+<div class="chat" id="chat" role="dialog" aria-label="Chat with Golden Frame Weddings">
+  <header><div class="av">G</div><div><b>Golden Frame Weddings</b><small>AI assistant · replies instantly</small></div><button id="close" aria-label="Close chat">×</button></header>
+  <div class="log" id="log" aria-live="polite"></div>
+  <div class="chips" id="chips"></div>
+  <form id="form"><input id="inp" placeholder="Ask about packages, dates…" maxlength="1000" autocomplete="off" aria-label="Message"><button type="submit">Send</button></form>
+  <div class="mode" id="mode">Connecting the AI…</div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script id="data" type="application/json">{"studio": {"studio": {"name": "Golden Frame Weddings", "tagline": "Candid wedding stories, beautifully told", "city": "Kochi, Kerala", "areas_served": ["Kerala (all districts)", "Bengaluru", "Destination weddings on request"], "phone": "+91 90000 00000", "email": "hello@example.com", "instagram": "https://instagram.com/example", "portfolio": "https://example.com/portfolio", "languages": ["English", "Malayalam", "Hindi"]}, "currency": "INR", "packages": [{"id": "silver", "name": "Silver", "price": 75000, "best_for": "Small weddings or a single-day ceremony", "includes": ["1 event (up to 8 hours)", "1 candid photographer", "1 traditional photographer", "400+ edited photos", "Online gallery", "1 premium album (30 sheets)"]}, {"id": "gold", "name": "Gold", "price": 145000, "best_for": "Most popular: wedding + reception", "includes": ["2 events", "2 candid photographers", "1 traditional photographer", "1 cinematographer", "800+ edited photos", "3-5 min highlight film", "Full documentary video", "2 premium albums (40 sheets)"]}, {"id": "platinum", "name": "Platinum", "price": 240000, "best_for": "Multi-day weddings, full coverage", "includes": ["Up to 4 events", "Pre-wedding shoot", "3 candid photographers", "2 cinematographers", "Drone coverage", "1200+ edited photos", "Teaser + highlight film + documentary", "2 premium albums + 1 parents' album"]}], "add_ons": [{"name": "Pre-wedding / save-the-date shoot", "price": 35000}, {"name": "Drone coverage (per event)", "price": 15000}, {"name": "Extra photographer (per event)", "price": 12000}, {"name": "Instagram reel (same-day edit)", "price": 10000}, {"name": "Extra album (30 sheets)", "price": 18000}], "policies": {"booking": "Dates are confirmed after a signed agreement and a 30% advance. 50% is due a week before the first event, the balance on delivery.", "delivery": "Sneak peek photos in 3 days, full gallery in 4 weeks, films and albums in 8-10 weeks.", "travel": "Travel and stay outside Kochi district are charged at actuals.", "cancellation": "The advance is non-refundable but can be moved to a new date within 12 months, subject to availability."}, "faqs": [{"q": "Do you give raw photos?", "a": "Yes, all selected raw photos are shared through the online gallery along with edited ones."}, {"q": "Can we customise a package?", "a": "Yes. Any package can be tailored; the photographer will share a custom quote."}, {"q": "Do you cover other religions' ceremonies?", "a": "Yes, we cover Hindu, Christian, Muslim and inter-faith weddings."}], "booked_dates": ["2026-12-20", "2026-12-27", "2027-01-10", "2027-01-24", "2027-02-07"]}, "portfolio": {"team": [{"id": "arjun", "name": "Arjun Menon", "role": "Lead candid photographer", "bio": "Natural light, honest moments. 9 years, 300+ weddings.", "specialties": ["Candid", "Hindu weddings"]}, {"id": "sara", "name": "Sara Thomas", "role": "Photographer & editor", "bio": "Loves colour, church weddings and golden-hour portraits.", "specialties": ["Christian weddings", "Portraits"]}, {"id": "faiz", "name": "Faiz Rahman", "role": "Cinematographer", "bio": "Turns wedding days into short films people rewatch for years.", "specialties": ["Films", "Drone"]}, {"id": "neha", "name": "Neha Pillai", "role": "Traditional photographer", "bio": "Every ritual and every relative, perfectly covered.", "specialties": ["Traditional", "Family portraits"]}], "albums": [{"id": "anjali-rahul", "title": "Anjali & Rahul", "category": "wedding", "location": "Guruvayur Temple, Thrissur", "date": "2026-01", "team": ["arjun", "neha"], "description": "A sunrise temple wedding with a big, joyful family."}, {"id": "maria-joel", "title": "Maria & Joel", "category": "wedding", "location": "St. Mary's Church, Kochi", "date": "2025-11", "team": ["sara", "faiz"], "description": "Church vows and a backwater reception."}, {"id": "ayesha-imran", "title": "Ayesha & Imran", "category": "wedding", "location": "Kozhikode", "date": "2025-12", "team": ["arjun", "faiz"], "description": "Nikah and a colourful mehendi night."}, {"id": "diya-karthik-prewed", "title": "Diya & Karthik", "category": "pre-wedding", "location": "Munnar tea estates", "date": "2025-10", "team": ["sara"], "description": "Misty hills save-the-date shoot."}, {"id": "priya-varun-reception", "title": "Priya & Varun", "category": "reception", "location": "Bolgatty Palace, Kochi", "date": "2026-02", "team": ["neha", "faiz"], "description": "Evening reception with fireworks and a first dance."}, {"id": "meera-aditya-engagement", "title": "Meera & Aditya", "category": "engagement", "location": "Alappuzha", "date": "2026-03", "team": ["arjun"], "description": "Intimate ring ceremony at home."}]}}</script>
+<script>
+{
+const D = JSON.parse(document.getElementById("data").textContent);
+const S = D.studio, P = D.portfolio;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = (n) => "₹" + Number(n).toLocaleString("en-IN");
+const pad = (n) => String(n).padStart(2, "0");
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const month = (ym) => { const [y, m] = ym.split("-"); return new Date(+y, +m - 1, 1).toLocaleString("en", { month: "short", year: "numeric" }); };
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+
+/* ---------- placeholder photos (generated SVG) ---------- */
+const PAL = [["#4a1528", "#e3a76f"], ["#1d2f3c", "#86b8cc"], ["#3d1530", "#d98fae"], ["#23331f", "#c9c07f"], ["#3a2a14", "#e6c27a"], ["#2a1d3d", "#b39ad8"]];
+const SHOTS = [["Ceremony", 3, 2], ["Portrait", 3, 4], ["Candid", 3, 2], ["Details", 1, 1], ["Family", 3, 2], ["Couple", 3, 4]];
+function photo(title, shot, i, w, h) {
+  const [a, b] = PAL[i % PAL.length], W = w * 300, H = h * 300, r = Math.min(W, H);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><circle cx="${W / 2}" cy="${H * .42}" r="${r * .13}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5"/><text x="50%" y="${H * .68}" text-anchor="middle" font-family="Georgia,serif" font-size="${r * .075}" fill="#fff">${esc(title)}</text><text x="50%" y="${H * .77}" text-anchor="middle" font-family="sans-serif" font-size="${r * .04}" fill="#fff" fill-opacity=".8">${esc(shot)} · sample photo</text></svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+P.albums.forEach((al, i) => { al.images = SHOTS.map(([s, w, h]) => ({ src: photo(al.title, s, i, w, h), caption: s })); });
+const teamColor = (i) => PAL[(i + 2) % PAL.length][0];
+
+/* ---------- website ---------- */
+$("pk").innerHTML = S.packages.map((p) => `<article class="${p.id === "gold" ? "pop" : ""}">${p.id === "gold" ? '<span class="tag">Most popular</span>' : ""}<h3>${esc(p.name)}</h3><div class="price">from ${money(p.price)}</div><div class="note">${esc(p.best_for)}</div><ul>${p.includes.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></article>`).join("");
+
+/* ---------- portfolio ---------- */
+let cat = "all", who = null, lbList = [], lbI = 0;
+function renderPortfolio() {
+  $("team").innerHTML = P.team.map((t, i) => `<button class="mem" data-m="${esc(t.id)}" aria-pressed="${who === t.id}"><div class="top"><div class="ph" style="background:${teamColor(i)}">${esc(t.name.split(" ").map((x) => x[0]).join(""))}</div><div><b>${esc(t.name)}</b><span class="role">${esc(t.role)}</span></div></div><p>${esc(t.bio)}</p><div class="tags">${(t.specialties || []).map((s) => `<span>${esc(s)}</span>`).join("")}</div></button>`).join("");
+  const cats = ["all", ...new Set(P.albums.map((a) => a.category))];
+  $("filters").innerHTML = cats.map((c) => `<button data-c="${esc(c)}" aria-pressed="${c === cat}">${esc(c)}</button>`).join("");
+  const m = P.team.find((t) => t.id === who);
+  $("alTitle").textContent = m ? `Work by ${m.name}` : "Weddings and shoots";
+  const list = P.albums.filter((a) => (cat === "all" || a.category === cat) && (!who || a.team.includes(who)));
+  $("albums").innerHTML = list.length ? list.map((a) => `<button class="al" data-a="${esc(a.id)}"><img src="${a.images[0].src}" alt="${esc(a.title)} cover"><div><b>${esc(a.title)}</b><small>${esc(a.category)} · ${esc(a.location)} · ${month(a.date)}</small></div></button>`).join("") : '<p class="note">No albums in this filter yet.</p>';
+}
+$("team").addEventListener("click", (e) => { const b = e.target.closest("[data-m]"); if (!b) return; who = who === b.dataset.m ? null : b.dataset.m; renderPortfolio(); });
+$("filters").addEventListener("click", (e) => { const b = e.target.closest("[data-c]"); if (!b) return; cat = b.dataset.c; renderPortfolio(); });
+$("albums").addEventListener("click", (e) => { const b = e.target.closest("[data-a]"); if (b) openAlbum(b.dataset.a); });
+function openAlbum(id) {
+  const a = P.albums.find((x) => x.id === id); if (!a) return;
+  const names = a.team.map((t) => P.team.find((m) => m.id === t)?.name).filter(Boolean).join(" and ");
+  $("mBarTitle").textContent = a.title; $("mTitle").textContent = a.title;
+  $("mMeta").textContent = `${a.category} · ${a.location} · ${month(a.date)} · Captured by ${names}`;
+  $("mDesc").textContent = a.description || "";
+  lbList = a.images;
+  $("mImgs").innerHTML = a.images.map((im, i) => `<button data-i="${i}" aria-label="Open ${esc(im.caption)} photo"><img src="${im.src}" alt="${esc(a.title)}, ${esc(im.caption)}"></button>`).join("");
+  $("modal").classList.add("open"); $("modal").scrollTop = 0; $("mBack").focus();
+}
+const closeAlbum = () => $("modal").classList.remove("open");
+$("mBack").onclick = closeAlbum;
+$("mImgs").addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); if (b) openLb(+b.dataset.i); });
+function openLb(i) { lbI = (i + lbList.length) % lbList.length; $("lb").querySelector("img").src = lbList[lbI].src; $("lb").querySelector(".cap").textContent = lbList[lbI].caption; $("lb").classList.add("open"); }
+const closeLb = () => $("lb").classList.remove("open");
+$("lb").querySelector(".x").onclick = closeLb;
+$("lb").querySelector(".p").onclick = () => openLb(lbI - 1);
+$("lb").querySelector(".n").onclick = () => openLb(lbI + 1);
+document.addEventListener("keydown", (e) => {
+  if ($("lb").classList.contains("open")) { if (e.key === "Escape") closeLb(); if (e.key === "ArrowLeft") openLb(lbI - 1); if (e.key === "ArrowRight") openLb(lbI + 1); return; }
+  if (e.key === "Escape" && $("modal").classList.contains("open")) closeAlbum();
+});
+
+/* ---------- inbox ---------- */
+const SEED = [
+  { id: "s1", name: "Anjali & Rahul", phone: "+91 98470 11223", event_type: "Wedding + reception", event_date: "2027-01-31", venue_city: "Thrissur", guest_count: 600, budget: "₹1.5L", package_interest: "Gold + drone", status: "quoted", handoff: false, channel: "WhatsApp", sample: true,
+    chat: [["me", "Hi, do you have Gold package for 31 Jan in Thrissur?"], ["bot", "Hi! Congratulations 🎉 31 January 2027 is open right now. Gold starts from ₹1,45,000 and covers wedding + reception with a highlight film. Would you like drone coverage too?"], ["me", "Yes drone also. My number 98470 11223"], ["bot", "Lovely. I've passed this to our lead photographer, who'll send a full quote on WhatsApp today."]] },
+  { id: "s2", name: "Maria & Joel", phone: "+91 90370 44556", event_type: "Church wedding", event_date: "2027-02-14", venue_city: "Kochi", guest_count: 350, budget: "Around ₹2L", package_interest: "Platinum, pre-wedding shoot", status: "new", handoff: true, channel: "Website", sample: true,
+    chat: [["me", "We want Platinum for Valentine's day wedding. Can we book?"], ["bot", "14 February 2027 is free at the moment. Platinum starts from ₹2,40,000 and includes a pre-wedding shoot and drone. The date is held once the agreement and 30% advance are done."], ["me", "Great, please ask the photographer to call. 9037044556"], ["bot", "Done. Sara, who shoots most of our church weddings, will call you today."]] },
+  { id: "s3", name: "Fathima", phone: "", event_type: "Nikah", event_date: "2027-03", venue_city: "Kozhikode", guest_count: null, budget: "", package_interest: "Silver", status: "new", handoff: false, channel: "Website", sample: true,
+    chat: [["me", "Price for nikah photography?"], ["bot", "Our Silver package starts from ₹75,000 for one event with candid and traditional coverage, 400+ edited photos and an album. When is the nikah?"], ["me", "March, not fixed yet"]] },
+];
+let leads = store.get("gfw_leads", []);
+const allLeads = () => [...leads, ...SEED.map((s) => ({ ...s, status: store.get("gfw_status_" + s.id, s.status) }))];
+let selected = "s2";
+const STATUSES = ["new", "contacted", "quoted", "booked", "lost"];
+function renderInbox() {
+  const L = allLeads();
+  const n = L.filter((l) => l.status === "new").length;
+  $("inboxCount").textContent = n ? `(${n})` : "";
+  $("stats").innerHTML = [[L.length, "enquiries"], [L.filter((l) => l.handoff).length, "need the photographer"], [L.filter((l) => l.phone).length, "with phone numbers"], [L.filter((l) => l.status === "booked").length, "booked"]].map(([v, k]) => `<div><b>${v}</b><span>${k}</span></div>`).join("");
+  $("rows").innerHTML = L.map((l) => `<tr data-id="${esc(l.id)}" aria-selected="${selected === l.id}" tabindex="0"><td><b>${esc(l.name || "New enquiry")}</b><br><span class="note">${esc(l.phone || "no phone yet")}</span><br>${l.handoff ? '<span class="pill hot">Needs you</span> ' : ""}${l.sample ? "" : '<span class="pill new">From your chat</span>'}</td><td>${esc(l.event_type || "")}${l.event_date ? "<br>" + esc(l.event_date) : ""}${l.venue_city ? "<br>" + esc(l.venue_city) : ""}</td><td>${esc(l.package_interest || "")}${l.budget ? "<br><span class='note'>Budget " + esc(l.budget) + "</span>" : ""}</td><td><select data-s="${esc(l.id)}" aria-label="Status">${STATUSES.map((s) => `<option ${s === l.status ? "selected" : ""}>${s}</option>`).join("")}</select><br><span class="note">${esc(l.channel)}</span></td></tr>`).join("");
+  renderTranscript();
+}
+function renderTranscript() {
+  const l = allLeads().find((x) => x.id === selected);
+  if (!l) { $("trans").innerHTML = '<p class="note">Select an enquiry to read the chat.</p>'; return; }
+  const facts = [["Phone", l.phone], ["Email", l.email], ["Event", l.event_type], ["Date", l.event_date], ["Venue", l.venue_city], ["Guests", l.guest_count], ["Budget", l.budget], ["Interest", l.package_interest], ["Notes", l.notes], ["Handoff", l.handoff_reason]].filter(([, v]) => v);
+  $("trans").innerHTML = `<h3>${esc(l.name || "New enquiry")}</h3><span class="note">${esc(l.channel)} · ${esc(l.status)}</span><dl class="facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl><div class="t">${(l.chat || []).map(([w, t]) => `<div class="msg ${w === "me" ? "me" : "bot"}">${esc(t)}</div>`).join("")}</div>`;
+}
+$("rows").addEventListener("click", (e) => { if (e.target.closest("select")) return; const tr = e.target.closest("tr[data-id]"); if (!tr) return; selected = tr.dataset.id; renderInbox(); });
+$("rows").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches("tr[data-id]")) { selected = e.target.dataset.id; renderInbox(); } });
+$("rows").addEventListener("change", (e) => {
+  const id = e.target.dataset.s; if (!id) return;
+  const mine = leads.find((l) => l.id === id);
+  if (mine) { mine.status = e.target.value; store.set("gfw_leads", leads); } else store.set("gfw_status_" + id, e.target.value);
+  renderInbox();
+});
+
+/* ---------- current chat's lead ---------- */
+let convo = store.get("gfw_convo", []);            // [["me"|"bot", text]]
+let leadId = store.get("gfw_lead_id", null);
+function myLead() { return leads.find((l) => l.id === leadId); }
+function ensureLead() {
+  let l = myLead();
+  if (!l) { leadId = "c" + Date.now(); store.set("gfw_lead_id", leadId); l = { id: leadId, status: "new", channel: "Website", handoff: false, chat: convo }; leads.unshift(l); }
+  return l;
+}
+function saveLead(fields) {
+  const l = ensureLead(), isNew = !l.name && !l.phone;
+  for (const [k, v] of Object.entries(fields)) if (v !== undefined && v !== null && v !== "") l[k] = v;
+  l.chat = convo; store.set("gfw_leads", leads); renderInbox();
+  if (fields.phone || isNew) toast(`<b>New enquiry saved</b> · ${esc(l.name || "Website visitor")}${l.phone ? " · " + esc(l.phone) : ""}. It's in the Studio inbox.`);
+  return { saved: true };
+}
+function handoff(reason) {
+  const l = ensureLead(); l.handoff = true; l.handoff_reason = reason; l.chat = convo; store.set("gfw_leads", leads); renderInbox();
+  toast(`<b>WhatsApp alert to the photographer:</b> ${esc(reason)}`);
+  return { ok: true, tell_customer: "The photographer has been alerted and will contact them personally, usually within a few hours." };
+}
+function checkAvailability(date) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: "Use YYYY-MM-DD" };
+  if (date < todayStr()) return { date, available: false, reason: "That date has passed." };
+  const booked = S.booked_dates.includes(date);
+  return { date, available: !booked, note: booked ? "Already booked. Offer a nearby date or a handoff (a second team is sometimes possible)." : "Free right now. Only reserved after the agreement and 30% advance." };
+}
+function findAlbums({ category, photographer, query } = {}) {
+  const lc = (s) => String(s || "").toLowerCase();
+  const m = photographer && P.team.find((t) => lc(t.name).includes(lc(photographer)) || t.id === lc(photographer));
+  const q = lc(query);
+  const list = P.albums.filter((a) => (!category || lc(a.category) === lc(category)) && (!m || a.team.includes(m.id)) && (!q || [a.title, a.location, a.description, a.category].some((f) => lc(f).includes(q))));
+  return { albums: (list.length ? list : P.albums).slice(0, 3).map((a) => ({ id: a.id, title: a.title, category: a.category, location: a.location, captured_by: a.team.map((t) => P.team.find((x) => x.id === t)?.name) })), matched: list.length > 0 };
+}
+
+/* ---------- chat UI ---------- */
+const GREETING = "Hi! Congratulations on the wedding plans. I'm the Golden Frame assistant. Ask me about packages, prices, your date, or our past work.";
+const CHIPS = ["What packages do you have?", "Is 14 Feb 2027 free?", "Show me church weddings", "Price for a pre-wedding shoot?", "I want to talk to the photographer"];
+function bubble(who, text) {
+  const d = document.createElement("div"); d.className = "msg " + (who === "me" ? "me" : who === "sys" ? "sys" : "bot");
+  // Album tokens like [[album:maria-joel]] become buttons that open the album.
+  String(text).split(/(\[\[album:[a-z0-9-]+\]\])/g).forEach((part) => {
+    const m = part.match(/^\[\[album:([a-z0-9-]+)\]\]$/);
+    const al = m && P.albums.find((a) => a.id === m[1]);
+    if (al) { const b = document.createElement("button"); b.className = "alb"; b.type = "button"; b.textContent = "View album: " + al.title; b.onclick = () => { location.hash = "portfolio"; openAlbum(al.id); }; d.appendChild(b); }
+    else if (!m) d.appendChild(document.createTextNode(part));
+  });
+  $("log").appendChild(d); $("log").scrollTop = $("log").scrollHeight; return d;
+}
+function renderLog() { $("log").replaceChildren(); bubble("bot", GREETING); convo.forEach(([w, t]) => bubble(w, t)); }
+$("chips").innerHTML = CHIPS.map((c) => `<button type="button">${esc(c)}</button>`).join("");
+$("chips").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) send(b.textContent); });
+const openChat = () => { $("chat").classList.add("open"); $("inp").focus(); };
+$("fab").onclick = () => $("chat").classList.contains("open") ? $("chat").classList.remove("open") : openChat();
+$("close").onclick = () => $("chat").classList.remove("open");
+document.querySelectorAll("[data-chat]").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); openChat(); }));
+document.querySelectorAll("[data-scroll]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); location.hash = "website"; $(a.dataset.scroll).scrollIntoView({ behavior: "smooth" }); }));
+$("form").addEventListener("submit", (e) => { e.preventDefault(); const t = $("inp").value.trim(); if (t) { $("inp").value = ""; send(t); } });
+
+let toastT;
+function toast(html) { $("toast").innerHTML = html; $("toast").classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => $("toast").classList.remove("on"), 5000); }
+
+/* ---------- the AI ---------- */
+let sample = null, aiOff = false;
+const setMode = (t) => { $("mode").textContent = t; };
+setMode("Demo replies (AI connecting)");
+if (window.claude && claude.use) claude.use("sample").then((s) => { sample = s; setMode(s ? "Live AI replies by Claude" : "Scripted demo replies"); }).catch(() => setMode("Scripted demo replies"));
+else setMode("Scripted demo replies");
+
+function instructions() {
+  return `You are the enquiry assistant for ${S.studio.name}, a wedding photography and films studio in ${S.studio.city}. You are chatting with a couple or family on the studio's website. Today is ${new Date().toDateString()}.
+
+Goals: answer warmly and accurately using only the studio info below; learn their names, event dates, venue/city, events, guest count and budget; get a phone number naturally once they show interest; save details with save_lead (call it whenever you learn something); call request_handoff when they want to book, want a custom quote or call, ask for a person, or are unhappy.
+
+Style: a friendly person at the studio. 1-4 short sentences, plain text, no markdown, no lists unless comparing packages. One question at a time. Reply in the customer's language (English, Malayalam, Hindi or Manglish). Never invent prices, discounts or dates; prices are starting prices. Always call check_availability before saying a date is free (convert dates to YYYY-MM-DD; if no year is given, use the next upcoming one). When they want to see work, call get_portfolio and include 1-3 album tokens exactly as [[album:ID]] using the ids it returns, and mention who shot them. If asked, you are an AI assistant.
+
+STUDIO INFO (JSON):
+${JSON.stringify({ studio: S.studio, packages: S.packages, add_ons: S.add_ons, policies: S.policies, faqs: S.faqs, team: P.team })}`;
+}
+const tools = [
+  { name: "check_availability", description: "Check if the studio is free on a date (YYYY-MM-DD).", inputSchema: { type: "object", properties: { date: { type: "string" } }, required: ["date"] }, execute: ({ date }) => checkAvailability(date) },
+  { name: "save_lead", description: "Save what you learned about the customer. Only include fields you learned.", inputSchema: { type: "object", properties: { name: { type: "string" }, phone: { type: "string" }, email: { type: "string" }, event_type: { type: "string" }, event_date: { type: "string" }, venue_city: { type: "string" }, guest_count: { type: "integer" }, budget: { type: "string" }, package_interest: { type: "string" }, notes: { type: "string" } } }, execute: (f) => saveLead(f) },
+  { name: "get_portfolio", description: "Find albums to show. Filter by category (wedding, pre-wedding, reception, engagement), photographer name, or free-text query such as church, temple, Munnar.", inputSchema: { type: "object", properties: { category: { type: "string" }, photographer: { type: "string" }, query: { type: "string" } } }, execute: (f) => findAlbums(f) },
+  { name: "request_handoff", description: "Alert the photographer to follow up personally.", inputSchema: { type: "object", properties: { reason: { type: "string" } }, required: ["reason"] }, execute: ({ reason }) => handoff(reason) },
+];
+
+let busy = false;
+async function send(text) {
+  if (busy) return; busy = true; openChat();
+  convo.push(["me", text]); bubble("me", text); persist();
+  const t = bubble("bot", ""); t.classList.add("typing"); t.innerHTML = "<span></span><span></span><span></span>";
+  let reply;
+  if (sample && !aiOff) {
+    try {
+      const msgs = [{ role: "user", content: instructions() + "\n\nThe chat starts now. Reply only with your next message to the customer." }, { role: "assistant", content: GREETING }];
+      convo.forEach(([w, x]) => msgs.push({ role: w === "me" ? "user" : "assistant", content: x }));
+      const r = await sample(msgs, { tools, cache: false, modelTier: "quick", onText: ({ text }) => { if (text && text !== "Thinking...") { t.classList.remove("typing"); t.textContent = text.replace(/\[\[album:[a-z0-9-]+\]\]/g, ""); } } });
+      reply = (r.text || "").trim();
+    } catch (err) {
+      if (err && (err.code === "not_granted" || err.code === "rate_limited")) { aiOff = true; setMode("Scripted demo replies"); }
+      reply = null;
+    }
+  }
+  if (!reply) reply = scripted(text);
+  t.remove(); convo.push(["bot", reply]); bubble("bot", reply); persist(); busy = false;
+}
+function persist() { store.set("gfw_convo", convo); const l = myLead(); if (l) { l.chat = convo; store.set("gfw_leads", leads); renderInbox(); } }
+
+/* Scripted fallback so the demo always works, even without the AI. */
+function parseDate(t) {
+  const iso = t.match(/(\d{4})-(\d{1,2})-(\d{1,2})/); if (iso) return `${iso[1]}-${pad(iso[2])}-${pad(iso[3])}`;
+  const M = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
+  const m = t.toLowerCase().match(/(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*(\d{4})?/) || t.toLowerCase().match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s*(\d{4})?/);
+  if (!m) return null;
+  let d, mo, y; if (/\d/.test(m[1])) { d = m[1]; mo = M.indexOf(m[2]) + 1; y = m[3]; } else { mo = M.indexOf(m[1]) + 1; d = m[2]; y = m[3]; }
+  if (!y) { const now = new Date(); y = now.getFullYear(); if (`${y}-${pad(mo)}-${pad(d)}` < todayStr()) y++; }
+  return `${y}-${pad(mo)}-${pad(d)}`;
+}
+function scripted(text) {
+  const t = text.toLowerCase();
+  const phone = text.match(/(\+?\d[\d ]{8,}\d)/)?.[1];
+  const date = parseDate(text);
+  if (phone) { saveLead({ phone, notes: text }); return "Thank you! I've saved your number. The photographer will reach out on WhatsApp shortly with a detailed quote. Anything else I can help with meanwhile?"; }
+  if (/photographer|human|person|call me|talk|book/.test(t)) { handoff("Customer asked to speak with the photographer"); return "Of course. I've alerted the photographer, who'll contact you personally, usually within a few hours. Could you share your phone number so they can reach you?"; }
+  if (date) {
+    const a = checkAvailability(date); saveLead({ event_date: date });
+    const nice = new Date(date + "T00:00").toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+    return a.available ? `Good news, ${nice} is open right now! Dates are held once the agreement and 30% advance are done. Which events do you need covered, and where is the venue?` : a.reason ? a.reason : `Sorry, ${nice} is already booked. Shall I check a nearby date, or ask the photographer if a second team is possible?`;
+  }
+  if (/church|christian/.test(t)) return "Here's a church wedding Sara and Faiz captured in Kochi. [[album:maria-joel]] Would you like to see a temple or nikah wedding too?";
+  if (/temple|hindu/.test(t)) return "Here's a sunrise temple wedding by Arjun and Neha. [[album:anjali-rahul]]";
+  if (/nikah|muslim/.test(t)) return "Here's a nikah and mehendi night by Arjun and Faiz. [[album:ayesha-imran]]";
+  if (/work|portfolio|album|photos|see|show/.test(t)) return "Here are a few favourites from the team: [[album:anjali-rahul]] [[album:maria-joel]] [[album:diya-karthik-prewed]] You can browse everything on the Team portfolio tab.";
+  if (/pre.?wedding|save the date|prewed/.test(t)) return `A pre-wedding shoot is ${money(35000)} as an add-on, and it's already included in Platinum. Here's one from Munnar: [[album:diya-karthik-prewed]]`;
+  if (/drone/.test(t)) return `Drone coverage is ${money(15000)} per event, and included in Platinum.`;
+  if (/package|price|cost|rate|how much|charges/.test(t)) return `We have three packages: Silver from ${money(75000)} (one event), Gold from ${money(145000)} (wedding + reception with a highlight film, our most popular) and Platinum from ${money(240000)} (up to 4 events, pre-wedding and drone). When is the wedding?`;
+  if (/deliver|when.*(photos|album)|how long/.test(t)) return S.policies.delivery;
+  if (/advance|payment|book/.test(t)) return S.policies.booking;
+  if (/raw/.test(t)) return S.faqs[0].a;
+  return "Happy to help! Could you tell me your wedding date and the city or venue? Then I can check availability and suggest the right package.";
+}
+
+/* ---------- routing ---------- */
+function route() {
+  const h = location.hash.slice(1);
+  const v = ["website", "portfolio", "inbox"].includes(h) ? h : "website";
+  document.querySelectorAll(".view").forEach((s) => s.classList.toggle("on", s.id === "v-" + v));
+  document.querySelectorAll(".tabs a").forEach((a) => a.setAttribute("aria-current", a.getAttribute("href") === "#" + v ? "page" : "false"));
+  if (v !== "portfolio") closeAlbum();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+renderPortfolio(); renderInbox(); renderLog(); route();
+if (!location.hash || location.hash === "#website") openChat();
+}
+</script>
+</body>
+</html>

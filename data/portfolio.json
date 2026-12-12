@@ -1,0 +1,287 @@
+{
+  "_note": "SAMPLE DATA. Replace names, albums and image paths with the real team's work. Put photos in public/portfolio/<album-id>/ and list them under images.",
+  "team": [
+    {
+      "id": "arjun",
+      "name": "Arjun Menon",
+      "role": "Lead candid photographer",
+      "bio": "Natural light, honest moments. 9 years, 300+ weddings.",
+      "specialties": [
+        "Candid",
+        "Hindu weddings"
+      ],
+      "instagram": "https://instagram.com/example",
+      "photo": "/portfolio/samples/team-arjun.svg"
+    },
+    {
+      "id": "sara",
+      "name": "Sara Thomas",
+      "role": "Photographer & editor",
+      "bio": "Loves colour, church weddings and golden-hour portraits.",
+      "specialties": [
+        "Christian weddings",
+        "Portraits"
+      ],
+      "instagram": "https://instagram.com/example",
+      "photo": "/portfolio/samples/team-sara.svg"
+    },
+    {
+      "id": "faiz",
+      "name": "Faiz Rahman",
+      "role": "Cinematographer",
+      "bio": "Turns wedding days into short films people rewatch for years.",
+      "specialties": [
+        "Films",
+        "Drone"
+      ],
+      "instagram": "https://instagram.com/example",
+      "photo": "/portfolio/samples/team-faiz.svg"
+    },
+    {
+      "id": "neha",
+      "name": "Neha Pillai",
+      "role": "Traditional photographer",
+      "bio": "Every ritual and every relative, perfectly covered.",
+      "specialties": [
+        "Traditional",
+        "Family portraits"
+      ],
+      "instagram": "https://instagram.com/example",
+      "photo": "/portfolio/samples/team-neha.svg"
+    }
+  ],
+  "albums": [
+    {
+      "id": "anjali-rahul",
+      "title": "Anjali & Rahul",
+      "category": "wedding",
+      "location": "Guruvayur Temple, Thrissur",
+      "date": "2026-01",
+      "team": [
+        "arjun",
+        "neha"
+      ],
+      "description": "A sunrise temple wedding with a big, joyful family.",
+      "images": [
+        {
+          "src": "/portfolio/samples/anjali-rahul-1.svg",
+          "caption": "Ceremony"
+        },
+        {
+          "src": "/portfolio/samples/anjali-rahul-2.svg",
+          "caption": "Portrait"
+        },
+        {
+          "src": "/portfolio/samples/anjali-rahul-3.svg",
+          "caption": "Candid"
+        },
+        {
+          "src": "/portfolio/samples/anjali-rahul-4.svg",
+          "caption": "Details"
+        },
+        {
+          "src": "/portfolio/samples/anjali-rahul-5.svg",
+          "caption": "Family"
+        },
+        {
+          "src": "/portfolio/samples/anjali-rahul-6.svg",
+          "caption": "Couple"
+        }
+      ],
+      "cover": "/portfolio/samples/anjali-rahul-1.svg"
+    },
+    {
+      "id": "maria-joel",
+      "title": "Maria & Joel",
+      "category": "wedding",
+      "location": "St. Mary's Church, Kochi",
+      "date": "2025-11",
+      "team": [
+        "sara",
+        "faiz"
+      ],
+      "description": "Church vows and a backwater reception.",
+      "images": [
+        {
+          "src": "/portfolio/samples/maria-joel-1.svg",
+          "caption": "Ceremony"
+        },
+        {
+          "src": "/portfolio/samples/maria-joel-2.svg",
+          "caption": "Portrait"
+        },
+        {
+          "src": "/portfolio/samples/maria-joel-3.svg",
+          "caption": "Candid"
+        },
+        {
+          "src": "/portfolio/samples/maria-joel-4.svg",
+          "caption": "Details"
+        },
+        {
+          "src": "/portfolio/samples/maria-joel-5.svg",
+          "caption": "Family"
+        },
+        {
+          "src": "/portfolio/samples/maria-joel-6.svg",
+          "caption": "Couple"
+        }
+      ],
+      "cover": "/portfolio/samples/maria-joel-1.svg"
+    },
+    {
+      "id": "ayesha-imran",
+      "title": "Ayesha & Imran",
+      "category": "wedding",
+      "location": "Kozhikode",
+      "date": "2025-12",
+      "team": [
+        "arjun",
+        "faiz"
+      ],
+      "description": "Nikah and a colourful mehendi night.",
+      "images": [
+        {
+          "src": "/portfolio/samples/ayesha-imran-1.svg",
+          "caption": "Ceremony"
+        },
+        {
+          "src": "/portfolio/samples/ayesha-imran-2.svg",
+          "caption": "Portrait"
+        },
+        {
+          "src": "/portfolio/samples/ayesha-imran-3.svg",
+          "caption": "Candid"
+        },
+        {
+          "src": "/portfolio/samples/ayesha-imran-4.svg",
+          "caption": "Details"
+        },
+        {
+          "src": "/portfolio/samples/ayesha-imran-5.svg",
+          "caption": "Family"
+        },
+        {
+          "src": "/portfolio/samples/ayesha-imran-6.svg",
+          "caption": "Couple"
+        }
+      ],
+      "cover": "/portfolio/samples/ayesha-imran-1.svg"
+    },
+    {
+      "id": "diya-karthik-prewed",
+      "title": "Diya & Karthik",
+      "category": "pre-wedding",
+      "location": "Munnar tea estates",
+      "date": "2025-10",
+      "team": [
+        "sara"
+      ],
+      "description": "Misty hills save-the-date shoot.",
+      "images": [
+        {
+          "src": "/portfolio/samples/diya-karthik-prewed-1.svg",
+          "caption": "Ceremony"
+        },
+        {
+          "src": "/portfolio/samples/diya-karthik-prewed-2.svg",
+          "caption": "Portrait"
+        },
+        {
+          "src": "/portfolio/samples/diya-karthik-prewed-3.svg",
+          "caption": "Candid"
+        },
+        {
+          "src": "/portfolio/samples/diya-karthik-prewed-4.svg",
+          "caption": "Details"
+        },
+        {
+          "src": "/portfolio/samples/diya-karthik-prewed-5.svg",
+          "caption": "Family"
+        },
+        {
+          "src": "/portfolio/samples/diya-karthik-prewed-6.svg",
+          "caption": "Couple"
+        }
+      ],
+      "cover": "/portfolio/samples/diya-karthik-prewed-1.svg"
+    },
+    {
+      "id": "priya-varun-reception",
+      "title": "Priya & Varun",
+      "category": "reception",
+      "location": "Bolgatty Palace, Kochi",
+      "date": "2026-02",
+      "team": [
+        "neha",
+        "faiz"
+      ],
+      "description": "Evening reception with fireworks and a first dance.",
+      "images": [
+        {
+          "src": "/portfolio/samples/priya-varun-reception-1.svg",
+          "caption": "Ceremony"
+        },
+        {
+          "src": "/portfolio/samples/priya-varun-reception-2.svg",
+          "caption": "Portrait"
+        },
+        {
+          "src": "/portfolio/samples/priya-varun-reception-3.svg",
+          "caption": "Candid"
+        },
+        {
+          "src": "/portfolio/samples/priya-varun-reception-4.svg",
+          "caption": "Details"
+        },
+        {
+          "src": "/portfolio/samples/priya-varun-reception-5.svg",
+          "caption": "Family"
+        },
+        {
+          "src": "/portfolio/samples/priya-varun-reception-6.svg",
+          "caption": "Couple"
+        }
+      ],
+      "cover": "/portfolio/samples/priya-varun-reception-1.svg"
+    },
+    {
+      "id": "meera-aditya-engagement",
+      "title": "Meera & Aditya",
+      "category": "engagement",
+      "location": "Alappuzha",
+      "date": "2026-03",
+      "team": [
+        "arjun"
+      ],
+      "description": "Intimate ring ceremony at home.",
+      "images": [
+        {
+          "src": "/portfolio/samples/meera-aditya-engagement-1.svg",
+          "caption": "Ceremony"
+        },
+        {
+          "src": "/portfolio/samples/meera-aditya-engagement-2.svg",
+          "caption": "Portrait"
+        },
+        {
+          "src": "/portfolio/samples/meera-aditya-engagement-3.svg",
+          "caption": "Candid"
+        },
+        {
+          "src": "/portfolio/samples/meera-aditya-engagement-4.svg",
+          "caption": "Details"
+        },
+        {
+          "src": "/portfolio/samples/meera-aditya-engagement-5.svg",
+          "caption": "Family"
+        },
+        {
+          "src": "/portfolio/samples/meera-aditya-engagement-6.svg",
+          "caption": "Couple"
+        }
+      ],
+      "cover": "/portfolio/samples/meera-aditya-engagement-1.svg"
+    }
+  ]
+}
