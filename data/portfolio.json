@@ -88,7 +88,9 @@
           "caption": "Couple"
         }
       ],
-      "cover": "/portfolio/samples/anjali-rahul-1.svg"
+      "cover": "/portfolio/samples/anjali-rahul-1.svg",
+      "story": "The ceremony began at 5:30 AM, so we started in the dark with the bride's family lighting lamps at home. By sunrise the temple courtyard was full of jasmine and relatives, and the best frames came from the quiet minutes after the thali was tied.",
+      "featured": true
     },
     {
       "id": "maria-joel",
@@ -127,7 +129,9 @@
           "caption": "Couple"
         }
       ],
-      "cover": "/portfolio/samples/maria-joel-1.svg"
+      "cover": "/portfolio/samples/maria-joel-1.svg",
+      "story": "Maria wanted the church to feel calm and unhurried. We kept our distance during the Mass, then took the couple to the backwaters for twenty minutes at golden hour before a lively reception on the water.",
+      "featured": true
     },
     {
       "id": "ayesha-imran",
@@ -166,7 +170,9 @@
           "caption": "Couple"
         }
       ],
-      "cover": "/portfolio/samples/ayesha-imran-1.svg"
+      "cover": "/portfolio/samples/ayesha-imran-1.svg",
+      "story": "Two days, two moods: a candle-lit mehendi night full of songs, then a graceful nikah. The family's grandmothers stole the show on the dance floor.",
+      "featured": true
     },
     {
       "id": "diya-karthik-prewed",
@@ -204,7 +210,9 @@
           "caption": "Couple"
         }
       ],
-      "cover": "/portfolio/samples/diya-karthik-prewed-1.svg"
+      "cover": "/portfolio/samples/diya-karthik-prewed-1.svg",
+      "story": "We chased the mist across the tea estates from 6 AM. Diya brought her grandmother's saree for the last look, and that is the photo now framed in their living room.",
+      "featured": true
     },
     {
       "id": "priya-varun-reception",
@@ -243,7 +251,8 @@
           "caption": "Couple"
         }
       ],
-      "cover": "/portfolio/samples/priya-varun-reception-1.svg"
+      "cover": "/portfolio/samples/priya-varun-reception-1.svg",
+      "story": "A palace lawn, fireworks over the harbour and a first dance the couple had practised for weeks. We used soft off-camera light to keep the evening glow."
     },
     {
       "id": "meera-aditya-engagement",
@@ -281,7 +290,8 @@
           "caption": "Couple"
         }
       ],
-      "cover": "/portfolio/samples/meera-aditya-engagement-1.svg"
+      "cover": "/portfolio/samples/meera-aditya-engagement-1.svg",
+      "story": "A small ring ceremony at home with about forty guests. Natural window light, close family portraits and lots of laughter."
     }
   ]
 }

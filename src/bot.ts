@@ -42,7 +42,13 @@ About: ${s.studio.about ?? ""}
 Address: ${s.studio.address ?? s.studio.city} · Hours: ${s.studio.hours ?? "n/a"}
 Based in: ${s.studio.city}. Covers: ${s.studio.areas_served.join("; ")}
 Contact: ${s.studio.phone} · ${s.studio.email}
-Portfolio: ${publicUrl()}/portfolio.html · Instagram: ${s.studio.instagram ?? "n/a"}
+Portfolio: ${publicUrl()}/#portfolio · ${Object.entries(s.studio.social ?? {}).map(([k, v]) => `${k}: ${v}`).join(" · ")}
+
+SERVICES
+${(s.services ?? []).map((x) => `- ${x.title}: ${x.text}`).join("\n")}
+
+WHAT COUPLES RECEIVE
+${(s.deliverables ?? []).map((x) => `- ${x.title}: ${x.text}`).join("\n")}
 
 TEAM
 ${loadPortfolio().team.map((t) => `- ${t.name}, ${t.role}: ${t.bio}`).join("\n")}

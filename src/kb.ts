@@ -4,11 +4,15 @@ import { readFileSync } from "node:fs";
 
 export type Studio = {
   studio: {
-    name: string; city: string; areas_served: string[]; phone: string; email: string; instagram?: string; languages: string[];
+    name: string; city: string; areas_served: string[]; phone: string; email: string; languages: string[];
+    social?: Record<string, string>; map_url?: string;
     tagline?: string; whatsapp?: string; address?: string; hours?: string; founded?: number; about?: string;
     highlights?: { title: string; text: string }[];
   };
   booking_steps?: { title: string; text: string }[];
+  services?: { id: string; title: string; text: string; portfolio?: string; go?: string }[];
+  deliverables?: { title: string; text: string }[];
+  films?: { title: string; length?: string; album?: string; youtube?: string }[];
   testimonials?: { couple: string; text: string; event?: string }[];
   currency: string;
   packages: { id: string; name: string; price: number; best_for: string; includes: string[] }[];
@@ -40,7 +44,7 @@ export function checkAvailability(date: string) {
 // ---- Portfolio: team profiles + albums (data/portfolio.json) ----
 export type Portfolio = {
   team: { id: string; name: string; role: string; bio: string; specialties?: string[]; instagram?: string; photo: string }[];
-  albums: { id: string; title: string; category: string; location: string; date: string; team: string[]; description?: string; cover?: string; images: { src: string; caption?: string }[] }[];
+  albums: { id: string; title: string; category: string; location: string; date: string; team: string[]; description?: string; story?: string; featured?: boolean; cover?: string; images: { src: string; caption?: string }[] }[];
 };
 
 export function loadPortfolio(): Portfolio {

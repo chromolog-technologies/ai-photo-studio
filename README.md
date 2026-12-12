@@ -6,8 +6,12 @@ website and WhatsApp, captures leads, and alerts the photographer. Plan and road
 **Client demo:** https://chromolog-technologies.github.io/ai-photo-studio/ (scripted replies, browser-only inbox)
 
 ## Features
-- **Studio website** (`public/index.html`): hero, about, recent weddings, packages and add-ons, how booking works,
-  testimonials (shown once you add real ones), FAQ, contact form, WhatsApp button, footer. Mobile-friendly, light/dark.
+- **Studio website** (`public/index.html`): featured-wedding slideshow, about, services, recent weddings, wedding
+  films (YouTube, plays in a lightbox), "moments" photo mosaic, packages with what's included and add-ons, a price
+  estimator that pre-fills the quote form, how booking works, testimonials (shown once you add real ones), FAQ,
+  detailed quote form (events, guests, budget), WhatsApp button, social links, map link, back-to-top, and
+  schema.org business details for Google. Mobile-friendly, light/dark.
+- **Album stories**: each album opens with the story of the day, its film, and a "plan a wedding like this" button.
 - **Team portfolio** (`/#portfolio`): team profiles, albums filtered by type or photographer, full-screen viewer.
   Every album has a link (`/#album-<id>`).
 - **AI assistant** (`src/bot.ts`, Claude): answers from the studio's data, checks dates, shares albums,
@@ -35,7 +39,9 @@ No API key yet? Set `MOCK_LLM=1` to try everything with canned replies.
 ## Make it the real studio
 - `data/studio.json`: name, contact, about, packages, add-ons, policies, booking steps, FAQs, booked dates,
   and `testimonials` (leave empty until you have real reviews).
-- `data/portfolio.json` + `public/portfolio/<album-id>/`: team and albums. List photos under `images` as
+- `data/studio.json` → `services`, `deliverables`, `social`, `map_url`, and `films` (put each film's YouTube video
+  id in `youtube`; until then the card shows as a sample).
+- `data/portfolio.json` + `public/portfolio/<album-id>/` (set `featured: true` for hero slides, `story` for the album intro): team and albums. List photos under `images` as
   `{ "src": "/portfolio/<album-id>/01.jpg", "caption": "Ceremony" }` (web-sized JPGs, ~2000px). Delete
   `public/portfolio/samples/` when nothing points to it.
 

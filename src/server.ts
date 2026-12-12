@@ -74,6 +74,9 @@ const EnquiryBody = z.object({
   event_date: z.string().trim().max(40).optional(),
   venue_city: z.string().trim().max(120).optional(),
   package_interest: z.string().trim().max(120).optional(),
+  events: z.string().trim().max(200).optional(),
+  guest_count: z.coerce.number().int().min(0).max(100000).optional().catch(undefined),
+  budget: z.string().trim().max(60).optional(),
   message: z.string().trim().max(2000).optional(),
   website: z.string().max(0).optional(), // honeypot: real people leave it empty
 });
@@ -81,7 +84,8 @@ app.post("/api/enquiry", async (req, reply) => {
   const parsed = EnquiryBody.safeParse(req.body);
   if (!parsed.success) return reply.code(400).send({ error: "Please check your name and phone number." });
   if (!formPerIp(req.ip)) return reply.code(429).send({ error: "Too many enquiries from this connection. Please call or WhatsApp us." });
-  const { message, website: _hp, ...fields } = parsed.data;
+  const { message, website: _hp, events, ...fields } = parsed.data;
+  if (events) (fields as Record<string, unknown>).event_type = events;
   const conversationId = getOrCreateConversation("form", randomUUID());
   appendMessage(conversationId, "user", [{ type: "text", text: `[Contact form] ${message || "(no message)"}` }]);
   const { id } = upsertLead(conversationId, { ...fields, email: fields.email || undefined, notes: message });
