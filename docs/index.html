@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Golden Frame Weddings · Wedding photography and films in Kerala</title>
-<meta name="claude:search" content="An interactive demo of a wedding photography studio website with an AI enquiry assistant. Visitors chat with the assistant, browse the team's portfolio albums, read packages and FAQs, and send an enquiry form; the studio inbox shows captured leads. Wine and gold wedding styling, like a photographer's site with a built-in chatbot and CRM.">
+<meta name="claude:search" content="An interactive demo of a wedding photography studio website with an AI enquiry assistant. Visitors chat with the assistant, browse the team's portfolio albums, read packages and FAQs, and send an enquiry form; the studio CRM tracks enquiries, bookings, payments, event schedules and album delivery, and couples log in to a client portal to pay, sign the agreement and share a moodboard. Wine and gold wedding styling, like a photographer's site with a built-in chatbot and CRM.">
 <meta name="description" content="Candid wedding photography and films across Kerala. Packages, portfolio, and instant answers from our assistant.">
 <meta property="og:title" content="Golden Frame Weddings">
 <meta property="og:description" content="Candid wedding photography and films across Kerala.">
@@ -291,7 +291,8 @@ form.enq fieldset label{flex-direction:row;align-items:center;gap:6px;font-weigh
   <nav class="tabs" aria-label="Demo views">
     <a href="#home">Studio website</a>
     <a href="#portfolio">Team portfolio</a>
-    <a href="#inbox">Studio inbox <span id="inboxCount"></span></a>
+    <a href="crm.html#enquiries">Studio CRM <span id="inboxCount"></span></a>
+    <a href="portal.html">Client portal</a>
   </nav>
 </div>
 
@@ -540,7 +541,7 @@ function renderHome() {
     youtube: '<path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1c.4-1.6.5-3.2.5-4.8s-.1-3.2-.5-4.8zM9.7 15.1V8.9l5.8 3.1-5.8 3.1z"/>' };
   const socials = Object.entries(st.social || {}).map(([k, u]) => [k, safeUrl(u)]).filter(([, u]) => u);
   const mapUrl = safeUrl(st.map_url);
-  $("foot").innerHTML = `<div class="wrap"><div><b>${esc(st.name)}</b>${esc(st.tagline || "")}<br>${esc(st.address || st.city)}${mapUrl ? `<br><a href="${esc(mapUrl)}" target="_blank" rel="noopener">Open in Google Maps</a>` : ""}<div class="social">${socials.map(([k, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(k)}"><svg viewBox="0 0 24 24" fill="currentColor">${ICONS[k] || ""}</svg></a>`).join("")}</div></div><div><b>Contact</b>${esc(st.phone)}<br>${esc(st.email)}${waUrl ? `<br><a href="${esc(waUrl)}" target="_blank" rel="noopener">WhatsApp us</a>` : ""}<br>${esc(st.hours || "")}</div><div><b>We cover</b>${(st.areas_served || []).map(esc).join("<br>")}</div><div class="copy">© ${new Date().getFullYear()} ${esc(st.name)}${DEMO ? " · sample studio in a demo by Chromolog" : ""}</div></div>`;
+  $("foot").innerHTML = `<div class="wrap"><div><b>${esc(st.name)}</b>${esc(st.tagline || "")}<br>${esc(st.address || st.city)}${mapUrl ? `<br><a href="${esc(mapUrl)}" target="_blank" rel="noopener">Open in Google Maps</a>` : ""}<div class="social">${socials.map(([k, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(k)}"><svg viewBox="0 0 24 24" fill="currentColor">${ICONS[k] || ""}</svg></a>`).join("")}</div></div><div><b>Contact</b>${esc(st.phone)}<br>${esc(st.email)}${waUrl ? `<br><a href="${esc(waUrl)}" target="_blank" rel="noopener">WhatsApp us</a>` : ""}<br><a href="portal.html">Client login</a><br>${esc(st.hours || "")}</div><div><b>We cover</b>${(st.areas_served || []).map(esc).join("<br>")}</div><div class="copy">© ${new Date().getFullYear()} ${esc(st.name)}${DEMO ? " · sample studio in a demo by Chromolog" : ""}</div></div>`;
   renderExtras();
 }
 
@@ -655,7 +656,7 @@ function saveLead(fields) {
   const l = ensureLead(), had = Boolean(l.phone);
   for (const [k, v] of Object.entries(fields || {})) if (v !== undefined && v !== null && v !== "") l[k] = v;
   l.chat = convo; store.set("gfw_leads", leads); renderInbox();
-  if (l.phone && !had) toast(`<b>New enquiry saved</b> · ${esc(l.name || "Website visitor")} · ${esc(l.phone)}. See it in the Studio inbox.`);
+  if (l.phone && !had) toast(`<b>New enquiry saved</b> · ${esc(l.name || "Website visitor")} · ${esc(l.phone)}. See it in the Studio CRM.`);
   return { saved: true };
 }
 function handoff(reason) {
@@ -666,7 +667,8 @@ function handoff(reason) {
 function checkAvailability(date) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: "Use YYYY-MM-DD" };
   if (date < todayStr()) return { date, available: false, reason: "That date has passed." };
-  const booked = (S.booked_dates || []).includes(date);
+  const crmDates = (store.get("gfw_crm_v1", null)?.projects || []).filter((p) => p.status === "active").flatMap((p) => p.events.map((e) => e.date));
+  const booked = (S.booked_dates || []).includes(date) || crmDates.includes(date);
   return { date, available: !booked, note: booked ? "Already booked. Offer a nearby date or a handoff (a second team is sometimes possible)." : "Free right now. Only reserved after the agreement and 30% advance." };
 }
 function findAlbums({ category, photographer, query } = {}) {
@@ -804,7 +806,7 @@ async function submitEnquiry(e) {
       Object.assign(l, rest, { notes: message, chat: [["me", "[Contact form] " + (message || "(no message)")]] });
       store.set("gfw_leads", leads); selected = l.id; renderInbox();
       leadId = null; store.set("gfw_lead_id", null); // the next chat starts its own enquiry
-      toast(`<b>New enquiry from the website form</b> · ${esc(f.name)}. See it in the Studio inbox.`);
+      toast(`<b>New enquiry from the website form</b> · ${esc(f.name)}. See it in the Studio CRM.`);
     } else {
       const r = await fetch("/api/enquiry", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(f) });
       if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "Something went wrong.");
@@ -822,7 +824,8 @@ function route() {
     openAlbum(h.slice(6)); return;
   }
   closeAlbum(); closeLb();
-  show(["home", "portfolio"].includes(h) || (DEMO && h === "inbox") ? h : "home");
+  if (DEMO && h === "inbox") { location.href = "crm.html#enquiries"; return; }
+  show(["home", "portfolio"].includes(h) ? h : "home");
 }
 function show(v) {
   document.querySelectorAll(".view").forEach((s) => s.classList.toggle("on", s.id === "v-" + v));

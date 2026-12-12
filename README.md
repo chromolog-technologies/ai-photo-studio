@@ -3,7 +3,7 @@
 A complete website for a wedding photography studio with an AI assistant that answers enquiries on the
 website and WhatsApp, captures leads, and alerts the photographer. Plan and roadmap: `PLAN.md`.
 
-**Client demo:** https://chromolog-technologies.github.io/ai-photo-studio/ (scripted replies, browser-only inbox)
+**Client demo:** https://chromolog-technologies.github.io/ai-photo-studio/ (website + chatbot, studio CRM at `crm.html`, client portal at `portal.html`; sample data stays in your browser)
 
 ## Features
 - **Studio website** (`public/index.html`): featured-wedding slideshow, about, services, recent weddings, wedding
@@ -18,8 +18,18 @@ website and WhatsApp, captures leads, and alerts the photographer. Plan and road
   saves leads and hands over to the photographer. Same brain on the website chat, the embeddable widget and WhatsApp.
 - **WhatsApp Business** (`src/whatsapp.ts`): Cloud API webhook with signature check; replies as the assistant;
   the customer's number and profile name are saved automatically.
-- **Enquiries page** (`/admin`): search, status/channel filters, "needs me" view, private studio notes,
-  mark handoffs handled, WhatsApp/call buttons, CSV export.
+- **Studio CRM** (`/crm`, `src/crm.ts`): dashboard (open enquiries, chats waiting, booked value, collected,
+  outstanding, overdue and upcoming payments, next 30 days of shoots, what's missing, client requests, editing
+  queue); enquiries with search, filters, notes, chat history and one-click **convert to booking**; bookings with
+  event schedule and team assignment, payment schedule (mark paid, WhatsApp reminder), deliverables tracker,
+  agreement, moodboard, client requests, WhatsApp group and Pinterest links, and a portal invite; month calendar.
+  A new booking gets the payment plan, deliverables and agreement from `crm` in `data/studio.json`.
+- **Client portal** (`/portal.html`): couples log in with their WhatsApp number and a one-time code, then see a
+  countdown, payments due, sign the agreement online, confirm or update event details, add to the moodboard,
+  message their team on WhatsApp, follow album and film progress, join the WhatsApp group and send requests.
+- **Booked clients on WhatsApp**: the assistant recognises a booked couple's number and answers about their
+  payments, events and album from the CRM (website chat never shows booking details). Payments due within 3 days
+  trigger an alert to the studio and, with WhatsApp connected, a reminder to the couple.
 - **Embeddable widget** (`public/widget.js`): add the chat to any other site with one script tag.
 - **Protection**: per-IP and per-chat rate limits, contact-form honeypot, admin login lockout, ordered
   processing per conversation, very long chats handed to a person, CSV formula-injection guard.
@@ -32,7 +42,8 @@ ant auth login              # or put ANTHROPIC_API_KEY in .env
 npm run dev
 ```
 - Website: http://localhost:3000/
-- Enquiries: http://localhost:3000/admin (any username + ADMIN_PASSWORD)
+- Studio CRM: http://localhost:3000/crm (any username + ADMIN_PASSWORD)
+- Client portal: http://localhost:3000/portal.html (set `OTP_DEBUG=1` locally to see the login code on screen)
 
 No API key yet? Set `MOCK_LLM=1` to try everything with canned replies.
 
@@ -46,13 +57,17 @@ No API key yet? Set `MOCK_LLM=1` to try everything with canned replies.
   `public/portfolio/samples/` when nothing points to it.
 
 ## Client demo (GitHub Pages)
-`npm run build:demo` turns `public/index.html` + the data files into `docs/index.html` (data inlined, scripted
-replies, an in-browser inbox). Pushing `docs/` to `main` redeploys GitHub Pages automatically.
+`npm run build:demo` turns `public/` + the data files into `docs/`: `index.html` (data inlined, scripted
+replies), `crm.html` and `portal.html` (their API runs in the browser via `js/demo-api.js`, with sample bookings). Pushing `docs/` to `main` redeploys GitHub Pages automatically.
 
 ## WhatsApp setup
 1. Meta developer app → add WhatsApp → note the phone number ID and a permanent access token.
 2. Set `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET` in `.env`.
 3. Webhook URL `https://YOUR-SERVER/webhooks/whatsapp`, verify token as above, subscribe to `messages`.
+4. Portal codes and payment reminders are sent as WhatsApp messages. WhatsApp only allows free-form messages
+   within 24 hours of the customer's last message; for the rest, create approved message templates in Meta
+   Business Manager (an "authentication" template for codes, a "utility" one for reminders) and switch
+   `sendText` to template sends.
 
 ## Embed the widget elsewhere
 ```html
@@ -66,14 +81,16 @@ Default `claude-opus-5-5` at low effort (`CHAT_MODEL`, `CHAT_EFFORT`). Cheaper: 
 ## Layout
 ```
 data/                studio.json, portfolio.json (edit these)
-src/server.ts        routes: website API, chat, contact form, WhatsApp webhook, admin
+src/server.ts        routes: website API, chat, contact form, WhatsApp webhook, enquiries
+src/crm.ts           bookings, payments, events, team, deliverables, agreement, portal login
+src/crm-routes.ts    CRM + client portal API, payment reminders
 src/bot.ts           Claude conversation + tools
 src/whatsapp.ts      WhatsApp Cloud API
 src/db.ts            SQLite (node:sqlite)
 src/kb.ts            studio data, availability, portfolio search
 src/limits.ts        rate limits, per-conversation queue
 src/notify.ts        photographer alerts (webhook)
-public/              index.html (site), admin.html, widget.js, portfolio/
-scripts/build-demo.mjs  builds docs/index.html
+public/              index.html (site), crm.html, portal.html, widget.js, js/demo-api.js, portfolio/
+scripts/build-demo.mjs  builds the demo in docs/
 ```
 Requires Node 22.13+.

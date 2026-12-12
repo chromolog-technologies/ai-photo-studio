@@ -9,6 +9,7 @@ import { getOrCreateConversation, appendMessage, leadsCsv, listConversations, li
 import { publicSite } from "./kb.js";
 import { notifyPhotographer } from "./notify.js";
 import { rateLimiter } from "./limits.js";
+import { registerCrmRoutes, startPaymentReminders } from "./crm-routes.js";
 import { markRead, parseWebhook, sendText, validSignature, whatsappEnabled } from "./whatsapp.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -127,13 +128,13 @@ function checkAdmin(header: string | undefined): boolean {
 }
 const adminFails = rateLimiter(20, 15 * 60_000);
 app.addHook("onRequest", async (req, reply) => {
-  if (!req.url.startsWith("/admin") && !req.url.startsWith("/api/admin")) return;
+  if (!req.url.startsWith("/admin") && !req.url.startsWith("/api/admin") && !req.url.startsWith("/crm")) return;
   if (checkAdmin(req.headers.authorization)) return;
   if (req.headers.authorization && !adminFails(req.ip)) return reply.code(429).send("Too many attempts. Try again later.");
   return reply.header("www-authenticate", 'Basic realm="Studio"').code(401).send("Login required");
 });
 
-app.get("/admin", (_req, reply) => reply.sendFile("admin.html"));
+app.get("/admin", (_req, reply) => reply.redirect("/crm"));
 app.get("/api/admin/leads", async () => listLeads());
 app.get("/api/admin/leads.csv", async (_req, reply) =>
   reply.header("content-type", "text/csv; charset=utf-8")
@@ -160,7 +161,11 @@ app.patch<{ Params: { id: string } }>("/api/admin/leads/:id", async (req, reply)
   return { ok: true };
 });
 
+registerCrmRoutes(app);
+startPaymentReminders(app.log);
+app.get("/portal", (_req, reply) => reply.redirect("/portal.html"));
+
 const port = Number(process.env.PORT ?? 3000);
 app.listen({ port, host: "0.0.0.0" }).then(() => {
-  console.log(`\n  Website:    http://localhost:${port}/\n  Enquiries:  http://localhost:${port}/admin\n  WhatsApp:   ${whatsappEnabled() ? "enabled" : "off (set WHATSAPP_* in .env)"}\n`);
+  console.log(`\n  Website:    http://localhost:${port}/\n  Studio CRM: http://localhost:${port}/crm\n  Client portal: http://localhost:${port}/portal.html\n  WhatsApp:   ${whatsappEnabled() ? "enabled" : "off (set WHATSAPP_* in .env)"}\n`);
 });

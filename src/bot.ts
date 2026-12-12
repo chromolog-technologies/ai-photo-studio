@@ -5,6 +5,7 @@ import { appendMessage, countMessages, getOrCreateConversation, loadMessages, ma
 import { keyedQueue } from "./limits.js";
 import { checkAvailability, findPortfolio, loadPortfolio, loadStudio, publicUrl, type Studio } from "./kb.js";
 import { notifyPhotographer } from "./notify.js";
+import { bookedDates, clientBrief } from "./crm.js";
 
 const client = new Anthropic();
 const MODEL = process.env.CHAT_MODEL ?? "claude-opus-5-5";
@@ -143,7 +144,7 @@ const HandoffInput = z.object({ reason: z.string(), urgency: z.enum(["normal", "
 async function runTool(conversationId: string, channel: Channel, block: Anthropic.Beta.BetaToolUseBlock): Promise<string> {
   switch (block.name) {
     case "check_availability":
-      return JSON.stringify(checkAvailability(AvailabilityInput.parse(block.input).date));
+      return JSON.stringify(checkAvailability(AvailabilityInput.parse(block.input).date, bookedDates()));
     case "save_lead": {
       const fields = SaveLeadInput.parse(block.input);
       const { id, isNew } = upsertLead(conversationId, fields);
@@ -177,7 +178,10 @@ const TOO_LONG_REPLY =
 
 async function reply(channel: Channel, externalId: string, text: string, profile?: { name?: string }): Promise<string> {
   const conversationId = getOrCreateConversation(channel, externalId);
-  if (channel === "whatsapp" && countMessages(conversationId) === 0) {
+  // Booked clients are recognised by their WhatsApp number (verified by WhatsApp itself).
+  // Website chat never gets client details: anyone could type someone else's number there.
+  const brief = channel === "whatsapp" ? clientBrief(externalId) : null;
+  if (channel === "whatsapp" && countMessages(conversationId) === 0 && !brief) {
     // WhatsApp gives us the number (and usually a name) for free.
     upsertLead(conversationId, { phone: "+" + externalId.replace(/^\+/, ""), name: profile?.name });
     setLeadSource(conversationId, "whatsapp");
@@ -190,7 +194,7 @@ async function reply(channel: Channel, externalId: string, text: string, profile
   const userContent = [{ type: "text" as const, text }];
   appendMessage(conversationId, "user", userContent);
 
-  if (process.env.MOCK_LLM === "1") return mockReply(conversationId, text);
+  if (process.env.MOCK_LLM === "1") return mockReply(conversationId, text, brief);
 
   const studio = loadStudio();
   const system: Anthropic.Beta.BetaTextBlockParam[] = [
@@ -198,6 +202,7 @@ async function reply(channel: Channel, externalId: string, text: string, profile
     { type: "text", text: systemPrompt(studio), cache_control: { type: "ephemeral" } },
     { type: "text", text: `Today is ${new Date().toDateString()}. Channel: ${channel === "whatsapp" ? "WhatsApp (plain text, no markdown)" : "website chat (plain text, keep it short)"}.` },
   ];
+  if (brief) system.push({ type: "text", text: `${brief}\nClient portal: ${publicUrl()}/portal.html (they log in with this WhatsApp number and a one-time code).` });
 
   for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
     const messages = loadMessages(conversationId) as Anthropic.Beta.BetaMessageParam[];
@@ -254,7 +259,13 @@ async function reply(channel: Channel, externalId: string, text: string, profile
 }
 
 // Offline mode for trying the widget and enquiries page without an API key.
-async function mockReply(conversationId: string, text: string): Promise<string> {
+async function mockReply(conversationId: string, text: string, brief?: string | null): Promise<string> {
+  if (brief) {
+    const name = brief.match(/BOOKED CLIENT: ([^(]+)/)?.[1]?.trim();
+    const r = `Hi ${name}! Good to hear from you. (offline demo mode) Your payments, schedule and album progress are in your client portal: ${publicUrl()}/portal.html`;
+    appendMessage(conversationId, "assistant", [{ type: "text", text: r }]);
+    return r;
+  }
   const phone = text.match(/\+?\d[\d ]{8,}\d/)?.[0];
   const reply = phone
     ? "Thanks! I've noted your number and the photographer will reach out soon. (offline demo mode)"

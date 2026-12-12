@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio CRM</title>
+<meta name="robots" content="noindex">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f3f4,#140a0e);--card:light-dark(#fff,#211218);--ink:light-dark(#231418,#f4eaea);--soft:light-dark(#6d5a5f,#c2afb3);--line:light-dark(#eadfe1,#3a2129);--tint:light-dark(#faf6f7,#1a0d12);--wine:#4a1528;--wine2:light-dark(#6b1f3a,#b8577a);--gold:#d9a441;--hot:#c0392b;--good:#2f7d4f;--warn:#b7791f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+a{color:var(--wine2)}
+.demo{background:#2b0d18;color:#f6e7c8;font-size:13px;padding:8px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.demo b{color:var(--gold)}.demo a,.demo button{color:#fff;background:#ffffff1f;border:0;border-radius:6px;padding:4px 10px;text-decoration:none;cursor:pointer}
+header{background:var(--wine);color:#fff;padding:10px 20px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+header h1{font:600 20px/1.2 Georgia,serif;margin:0;margin-right:auto}
+header h1 small{display:block;font:12px system-ui;opacity:.75}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap}
+nav.tabs a,header .links a{color:#fff;text-decoration:none;padding:8px 14px;border-radius:8px;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+nav.tabs a[aria-current=page]{background:#ffffff26;box-shadow:inset 0 -3px 0 var(--gold)}
+header .links{display:flex;gap:4px;flex-wrap:wrap}header .links a{background:#ffffff14;font-size:14px}
+.badge{background:var(--gold);color:#2b0d18;border-radius:10px;font-size:11px;font-weight:700;padding:0 7px}
+main{max-width:1280px;margin:0 auto;padding:20px}
+h2{font:600 24px/1.2 Georgia,serif;margin:0 0 14px}
+h3{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.grid{display:grid;gap:16px}
+.cards{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stat b{display:block;font-size:26px;line-height:1.2}.stat span{font-size:13px;color:var(--soft)}
+.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));margin-top:16px}
+.list{list-style:none;margin:0;padding:0}.list li{padding:9px 0;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.list li:first-child{border-top:0}
+.muted,.note{color:var(--soft);font-size:13px}
+.empty{color:var(--soft);padding:18px;text-align:center}
+.pill{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;background:light-dark(#eee,#333);white-space:nowrap}
+.pill.hot{background:#c0392b22;color:var(--hot);font-weight:600}.pill.ok{background:#2f7d4f22;color:var(--good);font-weight:600}.pill.warn{background:#b7791f22;color:var(--warn);font-weight:600}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;font-size:14px;color:var(--ink)}
+.btn.primary{background:var(--wine);color:#fff;border-color:var(--wine)}.btn.gold{background:var(--gold);color:#2b0d18;border-color:var(--gold);font-weight:600}
+.btn.sm{min-height:30px;padding:3px 9px;font-size:13px}.btn.x{border:0;background:transparent;color:var(--soft);font-size:18px;padding:0 6px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center}
+input,select,textarea{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 10px;font-size:15px}
+.tools input[type=search]{flex:1 1 240px}
+textarea{width:100%;min-height:80px}
+table{width:100%;border-collapse:collapse;background:var(--card)}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+th{font-size:12px;color:var(--soft);background:var(--tint);font-weight:600}
+.tbl{border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+tbody tr.click{cursor:pointer}tbody tr.click:hover,tbody tr[aria-selected=true]{background:light-dark(#f8eef0,#2a1720)}
+.split{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+aside.side{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow-y:auto}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:12px 0}dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.m{padding:8px 10px;border-radius:10px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.user{background:light-dark(#efeaff,#2b2340)}.assistant{background:light-dark(#f4f1f2,#2a1d22)}
+.bar{height:8px;border-radius:5px;background:light-dark(#eee,#3a2a30);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--good)}
+.pgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.s12{grid-column:span 12}.s8{grid-column:span 8}.s7{grid-column:span 7}.s6{grid-column:span 6}.s5{grid-column:span 5}.s4{grid-column:span 4}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.fields label,.lbl{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--soft)}
+.fields input,.fields select{width:100%}
+.ed td{padding:6px}.ed input,.ed select{width:100%;padding:5px 7px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{border:1px solid var(--line);border-radius:14px;padding:2px 9px;font-size:12px;cursor:pointer;background:transparent}
+.chip[aria-pressed=true]{background:var(--wine);color:#fff;border-color:var(--wine)}
+.phead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:16px}
+.phead h2{margin:0}
+.contract{white-space:pre-wrap;font-size:13px;max-height:260px;overflow:auto;background:var(--tint);border-radius:8px;padding:10px;border:1px solid var(--line)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.cal div{min-height:96px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 6px;font-size:12px}
+.cal .h{min-height:auto;background:var(--tint);font-weight:600;color:var(--soft);text-align:center}
+.cal .o{background:var(--tint);color:var(--soft)}.cal .t{box-shadow:inset 0 0 0 2px var(--gold)}
+.cal a{display:block;background:var(--wine);color:#fff;border-radius:5px;padding:2px 5px;margin-top:3px;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+dialog{border:0;border-radius:14px;padding:0;max-width:min(640px,94vw);width:100%;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0008}
+dialog form{padding:20px}dialog h2{margin-bottom:10px}
+.evrow{display:grid;grid-template-columns:1.1fr 1fr 1.4fr auto;gap:6px;margin:6px 0}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2b0d18;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:99;box-shadow:0 6px 24px #0005}
+.view{display:none}.view.on{display:block}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}aside.side{position:static;max-height:none}.pgrid>*{grid-column:span 12}.cal div{min-height:64px}.evrow{grid-template-columns:1fr 1fr}}
+</style>
+<script src="js/demo-data.js"></script>
+<script src="js/demo-api.js"></script>
+</head>
+<body>
+<div class="demo" id="demoBar" hidden><span><b>Chromolog demo</b> · Studio CRM with sample data. Changes stay in this browser.</span><a href="index.html">Studio website</a><a href="portal.html">Client portal</a><button id="resetDemo" type="button">Reset demo data</button></div>
+<header>
+  <h1 id="studioName">Studio<small>Bookings &amp; enquiries</small></h1>
+  <nav class="tabs" aria-label="CRM">
+    <a href="#dashboard">Dashboard</a>
+    <a href="#enquiries">Enquiries <span class="badge" id="enqBadge" hidden></span></a>
+    <a href="#projects">Bookings</a>
+    <a href="#calendar">Calendar</a>
+  </nav>
+  <div class="links"><a href="index.html" target="_blank" rel="noopener" id="siteLink">Website</a><a href="portal.html" target="_blank" rel="noopener">Client portal</a></div>
+</header>
+<main>
+  <section class="view" id="v-dashboard"></section>
+  <section class="view" id="v-enquiries">
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search name, phone, venue, notes…" aria-label="Search enquiries">
+      <select id="st" aria-label="Status"><option value="">All statuses</option><option>new</option><option>contacted</option><option>quoted</option><option>booked</option><option>lost</option></select>
+      <select id="ch" aria-label="Channel"><option value="">All channels</option><option value="web">Website chat</option><option value="whatsapp">WhatsApp</option><option value="form">Contact form</option></select>
+      <label><input type="checkbox" id="hot"> Needs me</label>
+      <a class="btn" id="csv" href="/api/admin/leads.csv">Export CSV</a>
+    </div>
+    <div class="split">
+      <div class="tbl"><table><thead><tr><th>Customer</th><th>Wedding</th><th>Interest</th><th>Status</th><th>Updated</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <aside class="card side" id="side"><div class="empty">Select an enquiry to see details and the chat.</div></aside>
+    </div>
+  </section>
+  <section class="view" id="v-projects"></section>
+  <section class="view" id="v-project"></section>
+  <section class="view" id="v-calendar"></section>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const inr = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
+const today = () => new Date().toISOString().slice(0, 10);
+const addDays = (d, n) => { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const fmtDate = (d) => d ? new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Date TBC";
+const fmtDay = (d) => d ? new Date(d + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }) : "TBC";
+const ago = (t) => { const d = (Date.now() - new Date(String(t).replace(" ", "T") + (String(t).includes("Z") ? "" : "Z"))) / 60000; return d < 60 ? Math.max(1, Math.round(d)) + " min ago" : d < 1440 ? Math.round(d / 60) + " h ago" : Math.round(d / 1440) + " d ago"; };
+const digits = (p) => String(p || "").replace(/\D/g, "");
+const wa = (phone, text) => `https://wa.me/${digits(phone)}${text ? "?text=" + encodeURIComponent(text) : ""}`;
+const DEMO = !!window.DEMO_API;
+const STATUSES = ["new", "contacted", "quoted", "booked", "lost"];
+const CH = { web: "Website chat", whatsapp: "WhatsApp", form: "Contact form" };
+const DSTAT = { pending: "Not started", in_progress: "In progress", ready: "Ready", delivered: "Delivered" };
+let site = null, team = [], packages = [], leads = [], sel = null, sideFor = null, project = null, calMonth = today().slice(0, 7);
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, { method: opts.method || "GET", headers: opts.body ? { "content-type": "application/json" } : {}, body: opts.body ? JSON.stringify(opts.body) : undefined, credentials: "same-origin" });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "Something went wrong (" + r.status + ")");
+  return j;
+}
+function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), 2600); }
+const tryApi = async (...a) => { try { return await api(...a); } catch (e) { toast(e.message); throw e; } };
+const portalUrl = () => new URL("portal.html", location.href).href.replace(/#.*$/, "");
+const memberName = (id) => team.find((t) => t.id === id)?.name || id;
+
+/* ---------------- dashboard ---------------- */
+async function renderDashboard() {
+  const d = await api("/api/admin/dashboard");
+  const projects = await api("/api/admin/projects");
+  const attention = projects.filter((p) => p.status === "active" && p.missing.length);
+  const payRow = (x, cls) => `<li><span><b>${esc(x.title)}</b><br><span class="muted">${esc(x.label)} · ${fmtDate(x.due_date)}</span></span><span class="row" style="margin:0"><span class="pill ${cls}">${inr(x.amount)}</span><button class="btn sm" data-paid="${esc(x.project_id)}|${esc(x.id)}">Mark paid</button><a class="btn sm" href="#project-${esc(x.project_id)}">Open</a></span></li>`;
+  $("v-dashboard").innerHTML = `<h2>Good ${new Date().getHours() < 12 ? "morning" : new Date().getHours() < 17 ? "afternoon" : "evening"}</h2>
+  <div class="grid cards">
+    <a class="card stat" href="#enquiries" style="text-decoration:none;color:inherit"><b>${d.enquiries_open}</b><span>open enquiries · ${d.enquiries_new_week} new this week</span></a>
+    <a class="card stat" href="#enquiries" data-hot style="text-decoration:none;color:inherit"><b style="color:${d.need_you ? "var(--hot)" : "inherit"}">${d.need_you}</b><span>chats waiting for you</span></a>
+    <a class="card stat" href="#projects" style="text-decoration:none;color:inherit"><b>${d.projects_active}</b><span>active bookings</span></a>
+    <div class="card stat"><b>${inr(d.booked_value)}</b><span>booked value</span></div>
+    <div class="card stat"><b style="color:var(--good)">${inr(d.collected)}</b><span>collected</span></div>
+    <div class="card stat"><b>${inr(d.outstanding)}</b><span>still to collect</span></div>
+  </div>
+  <div class="grid two">
+    <div class="card"><h3>Payments to follow up</h3><ul class="list">${d.overdue.map((x) => payRow(x, "hot")).join("")}${d.due_soon.map((x) => payRow(x, "warn")).join("") || (d.overdue.length ? "" : '<li class="empty">Nothing due in the next 30 days.</li>')}</ul>
+      <p class="note">Red is overdue. Couples get an automatic WhatsApp reminder 3 days before a due date once WhatsApp is connected.</p></div>
+    <div class="card"><h3>Next 30 days <a class="btn sm" href="#calendar">Calendar</a></h3><ul class="list">${d.upcoming.map((e) => `<li><span><b>${fmtDay(e.date)}</b> · ${esc(e.name)} · <a href="#project-${esc(e.project_id)}">${esc(e.title)}</a><br><span class="muted">${esc(e.start_time || "")} ${esc(e.venue || "Venue TBC")}</span></span><span class="muted">${e.team.length ? esc(e.team.join(", ")) : '<span class="pill hot">No team yet</span>'}</span></li>`).join("") || '<li class="empty">No shoots in the next 30 days.</li>'}</ul></div>
+    <div class="card"><h3>Needs attention</h3><ul class="list">${attention.map((p) => `<li><a href="#project-${esc(p.id)}"><b>${esc(p.title)}</b></a><span class="chips">${p.missing.map((m) => `<span class="pill warn">${esc(m)} missing</span>`).join("")}</span></li>`).join("") || '<li class="empty">Every booking has a signed contract, event details and a team.</li>'}</ul></div>
+    <div class="card"><h3>Client requests</h3><ul class="list">${d.open_requests.map((r) => `<li><span><a href="#project-${esc(r.project_id)}"><b>${esc(r.title)}</b></a><br>${esc(r.text)}</span><button class="btn sm" data-req="${esc(r.project_id)}|${esc(r.id)}">Mark done</button></li>`).join("") || '<li class="empty">No open requests from couples.</li>'}</ul></div>
+    <div class="card"><h3>Editing &amp; delivery</h3><ul class="list">${d.deliverables_in_progress.map((x) => `<li><span><a href="#project-${esc(x.project_id)}"><b>${esc(x.title)}</b></a> · ${esc(x.name)}</span><span><span class="pill ${x.status === "ready" ? "ok" : ""}">${DSTAT[x.status]}</span> <span class="muted">${x.eta ? "due " + fmtDate(x.eta) : ""}</span></span></li>`).join("") || '<li class="empty">Nothing in editing right now.</li>'}</ul></div>
+  </div>`;
+}
+$("v-dashboard").addEventListener("click", async (e) => {
+  const p = e.target.closest("[data-paid]"); if (p) { const [pid, id] = p.dataset.paid.split("|"); await tryApi(`/api/admin/projects/${pid}/payments`, { method: "POST", body: { id, paid: true } }); toast("Marked as paid"); renderDashboard(); }
+  const r = e.target.closest("[data-req]"); if (r) { const [pid, id] = r.dataset.req.split("|"); await tryApi(`/api/admin/projects/${pid}/requests/${id}`, { method: "PATCH", body: { status: "done" } }); renderDashboard(); }
+  if (e.target.closest("[data-hot]")) $("hot").checked = true;
+});
+
+/* ---------------- enquiries ---------------- */
+async function loadLeads() { leads = await api("/api/admin/leads"); const n = leads.filter((l) => l.handoff_requested).length; $("enqBadge").hidden = !n; $("enqBadge").textContent = n; }
+function filtered() {
+  const q = $("q").value.trim().toLowerCase(), st = $("st").value, ch = $("ch").value, hot = $("hot").checked;
+  return leads.filter((l) => (!st || l.status === st) && (!ch || l.channel === ch) && (!hot || l.handoff_requested) &&
+    (!q || ["name", "phone", "email", "venue_city", "event_date", "package_interest", "notes", "studio_notes"].some((k) => String(l[k] ?? "").toLowerCase().includes(q))));
+}
+function renderLeads() {
+  const list = filtered();
+  $("rows").innerHTML = list.length ? list.map((l) => `<tr class="click" data-id="${esc(l.id)}" aria-selected="${l.id === sel}" tabindex="0">
+    <td><b>${esc(l.name || "Unknown")}</b>${l.handoff_requested ? ' <span class="pill hot">Needs you</span>' : ""}<br>${esc(l.phone)}${l.email ? "<br>" + esc(l.email) : ""}</td>
+    <td>${esc(l.event_type)} ${esc(l.event_date)}<br>${esc(l.venue_city)}${l.guest_count ? " · " + esc(l.guest_count) + " guests" : ""}</td>
+    <td>${esc(l.package_interest)}${l.budget ? "<br>Budget: " + esc(l.budget) : ""}</td>
+    <td><select data-s="${esc(l.id)}" aria-label="Status">${STATUSES.map((s) => `<option ${s === l.status ? "selected" : ""}>${s}</option>`).join("")}</select><br><span class="pill">${esc(CH[l.channel] || l.channel)}</span>${l.project_id ? ' <span class="pill ok">Booking</span>' : ""}</td>
+    <td class="muted">${esc(ago(l.updated_at))}</td></tr>`).join("") : '<tr><td colspan="5" class="empty">No enquiries match.</td></tr>';
+  if (sel && sideFor !== sel) side();
+}
+async function side() {
+  const l = leads.find((x) => x.id === sel); if (!l) return;
+  sideFor = sel;
+  const msgs = await api(`/api/admin/conversations/${encodeURIComponent(l.conversation_id)}`);
+  const tel = String(l.phone || "").replace(/[^\d+]/g, "");
+  const facts = [["Phone", l.phone], ["Email", l.email], ["Event", l.event_type], ["Date", l.event_date], ["Venue", l.venue_city], ["Guests", l.guest_count], ["Budget", l.budget], ["Interest", l.package_interest], ["Customer notes", l.notes], ["Channel", CH[l.channel] || l.channel], ["First contact", l.created_at]].filter(([, v]) => v);
+  $("side").innerHTML = `<h2 style="font-size:20px;margin:0">${esc(l.name || "Unknown")}</h2>
+    <div class="row">${l.project_id ? `<a class="btn gold" href="#project-${esc(l.project_id)}">Open booking</a>` : `<button class="btn gold" id="convert">Convert to booking</button>`}${digits(tel) ? `<a class="btn primary" href="${wa(tel)}" target="_blank" rel="noopener">WhatsApp</a><a class="btn" href="tel:${esc(tel)}">Call</a>` : ""}${l.handoff_requested ? '<button class="btn" id="done">Mark as handled</button>' : ""}</div>
+    <dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+    <label class="lbl" for="notes"><b style="color:var(--ink);font-size:14px">Studio notes</b> private, saved automatically</label>
+    <textarea id="notes">${esc(l.studio_notes || "")}</textarea>
+    <h3 style="margin:16px 0 4px">Conversation</h3>
+    ${msgs.map((m) => `<div class="m ${m.role === "user" ? "user" : "assistant"}">${esc(m.text.replace(/\[\[album:([a-z0-9-]+)\]\]/g, "[album: $1]"))}</div>`).join("") || '<div class="empty">No messages.</div>'}`;
+  $("done")?.addEventListener("click", async () => { await patchLead(l.id, { handoff_done: true }); sideFor = null; await loadLeads(); renderLeads(); });
+  $("convert")?.addEventListener("click", () => bookingDialog(l));
+  let t; $("notes").addEventListener("input", (e) => { clearTimeout(t); t = setTimeout(() => patchLead(l.id, { studio_notes: e.target.value }).then(() => { l.studio_notes = e.target.value; }), 600); });
+}
+const patchLead = (id, body) => tryApi(`/api/admin/leads/${encodeURIComponent(id)}`, { method: "PATCH", body });
+$("rows").addEventListener("change", async (e) => { if (e.target.dataset.s) { await patchLead(e.target.dataset.s, { status: e.target.value }); const l = leads.find((x) => x.id === e.target.dataset.s); if (l) l.status = e.target.value; renderLeads(); } });
+$("rows").addEventListener("click", (e) => { if (e.target.closest("select")) return; const tr = e.target.closest("tr[data-id]"); if (!tr) return; sel = tr.dataset.id; sideFor = null; renderLeads(); });
+$("rows").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches("tr[data-id]")) { sel = e.target.dataset.id; sideFor = null; renderLeads(); } });
+["q", "st", "ch", "hot"].forEach((id) => $(id).addEventListener("input", renderLeads));
+
+/* ---------------- new booking / convert dialog ---------------- */
+function bookingDialog(lead) {
+  const guess = packages.find((p) => (lead?.package_interest || "").toLowerCase().includes(p.name.toLowerCase())) || packages[1] || packages[0];
+  const evs = lead ? String(lead.event_type || "Wedding").split(/,|\+| and /).map((s) => s.trim()).filter(Boolean).map((name, i) => ({ name: name.replace(/^./, (c) => c.toUpperCase()), date: i === 0 && /^\d{4}-\d{2}-\d{2}$/.test(lead.event_date || "") ? lead.event_date : "", venue: i === 0 ? lead.venue_city || "" : "" })) : [{ name: "Wedding", date: "", venue: "" }];
+  const evRow = (e = {}) => `<div class="evrow"><input name="ev_name" placeholder="Event (e.g. Wedding)" value="${esc(e.name)}" aria-label="Event name"><input name="ev_date" type="date" value="${esc(e.date)}" aria-label="Event date"><input name="ev_venue" placeholder="Venue" value="${esc(e.venue)}" aria-label="Venue"><button type="button" class="btn x" data-rm aria-label="Remove event">×</button></div>`;
+  $("dlgForm").innerHTML = `<h2>${lead ? "Convert to booking" : "New booking"}</h2>
+    <p class="note">Creates the booking with the package's payment schedule, deliverables and contract. You can change everything afterwards.</p>
+    <div class="fields">
+      ${lead ? "" : `<label>Couple / client name<input name="client_name" required minlength="2"></label><label>Phone (WhatsApp)<input name="client_phone" placeholder="+91 …"></label>`}
+      <label>Package<select name="package_id">${packages.map((p) => `<option value="${esc(p.id)}" data-price="${p.price}" ${p.id === guess?.id ? "selected" : ""}>${esc(p.name)} · ${inr(p.price)}</option>`).join("")}</select></label>
+      <label>Agreed total (₹)<input name="total_amount" type="number" min="0" step="500" value="${guess?.price ?? 0}" required></label>
+    </div>
+    <h3 style="margin:16px 0 4px">Events</h3><div id="evs">${evs.map(evRow).join("")}</div>
+    <button type="button" class="btn sm" id="addEv">+ Add event</button>
+    <p class="note" id="dlgErr" role="alert"></p>
+    <div class="row" style="justify-content:flex-end"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn gold" value="ok" id="dlgOk">${lead ? "Create booking" : "Create booking"}</button></div>`;
+  const f = $("dlgForm");
+  f.package_id.onchange = () => { f.total_amount.value = f.package_id.selectedOptions[0].dataset.price; };
+  $("addEv").onclick = () => $("evs").insertAdjacentHTML("beforeend", evRow());
+  $("evs").onclick = (e) => { if (e.target.closest("[data-rm]") && $("evs").children.length > 1) e.target.closest(".evrow").remove(); };
+  $("dlgOk").onclick = async (e) => {
+    e.preventDefault();
+    if (!f.reportValidity()) return;
+    const events = [...$("evs").children].map((r) => ({ name: r.querySelector("[name=ev_name]").value.trim(), date: r.querySelector("[name=ev_date]").value, venue: r.querySelector("[name=ev_venue]").value.trim() })).filter((x) => x.name);
+    const body = { package_id: f.package_id.value, total_amount: Math.round(Number(f.total_amount.value) || 0), events };
+    try {
+      const { id } = lead ? await api(`/api/admin/leads/${encodeURIComponent(lead.id)}/convert`, { method: "POST", body })
+        : await api("/api/admin/projects", { method: "POST", body: { ...body, client_name: f.client_name.value.trim(), client_phone: f.client_phone.value.trim() } });
+      $("dlg").close(); toast("Booking created"); location.hash = "project-" + id;
+    } catch (err) { $("dlgErr").textContent = err.message; }
+  };
+  $("dlg").showModal();
+}
+
+/* ---------------- bookings list ---------------- */
+let pFilter = "active", pQuery = "";
+async function renderProjects() {
+  const all = await api("/api/admin/projects");
+  const list = all.filter((p) => (pFilter === "all" || p.status === pFilter) && (!pQuery || [p.title, p.client_name, p.client_phone, p.package].some((v) => String(v || "").toLowerCase().includes(pQuery))));
+  list.sort((a, b) => String(a.first_event || "9999").localeCompare(String(b.first_event || "9999")));
+  $("v-projects").innerHTML = `<div class="tools"><h2 style="margin:0 auto 0 0">Bookings</h2>
+    <input type="search" id="pq" placeholder="Search bookings…" value="${esc(pQuery)}" aria-label="Search bookings">
+    <select id="pf" aria-label="Filter">${[["active", "Active"], ["completed", "Completed"], ["cancelled", "Cancelled"], ["all", "All"]].map(([v, t]) => `<option value="${v}" ${v === pFilter ? "selected" : ""}>${t}</option>`).join("")}</select>
+    <button class="btn gold" id="newP">+ New booking</button></div>
+  <div class="tbl"><table><thead><tr><th>Couple</th><th>First event</th><th>Package</th><th>Payments</th><th>Contract</th><th>Delivery</th><th>To do</th></tr></thead><tbody>
+  ${list.map((p) => { const pct = p.total_amount ? Math.round((p.paid / p.total_amount) * 100) : 0; const overdue = p.next_due && p.next_due.due_date && p.next_due.due_date < today();
+    return `<tr class="click" data-p="${esc(p.id)}" tabindex="0"><td><b>${esc(p.title)}</b><br><span class="muted">${esc(p.client_phone || "")}</span></td><td>${fmtDate(p.first_event)}</td><td>${esc(p.package)}<br><span class="muted">${inr(p.total_amount)}</span></td>
+    <td style="min-width:150px">${inr(p.paid)} paid<div class="bar"><i style="width:${pct}%"></i></div>${p.next_due ? `<span class="${overdue ? "pill hot" : "muted"}">Next: ${inr(p.next_due.amount)} ${p.next_due.due_date ? (overdue ? "overdue since " : "on ") + fmtDate(p.next_due.due_date) : ""}</span>` : '<span class="pill ok">Fully paid</span>'}</td>
+    <td>${p.contract_signed ? '<span class="pill ok">Signed</span>' : '<span class="pill warn">Not signed</span>'}</td><td>${p.deliverables_done}/${p.deliverables_total} delivered</td>
+    <td><span class="chips">${p.missing.map((m) => `<span class="pill warn">${esc(m)}</span>`).join("")}${p.open_requests ? `<span class="pill hot">${p.open_requests} request${p.open_requests > 1 ? "s" : ""}</span>` : ""}</span></td></tr>`; }).join("") || '<tr><td colspan="7" class="empty">No bookings here yet. Convert an enquiry or add one.</td></tr>'}
+  </tbody></table></div>`;
+  $("pq").oninput = (e) => { pQuery = e.target.value.toLowerCase(); clearTimeout(window._pq); window._pq = setTimeout(() => renderProjects().then(() => { const i = $("pq"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }), 250); };
+  $("pf").onchange = (e) => { pFilter = e.target.value; renderProjects(); };
+  $("newP").onclick = () => bookingDialog(null);
+}
+$("v-projects").addEventListener("click", (e) => { const tr = e.target.closest("[data-p]"); if (tr) location.hash = "project-" + tr.dataset.p; });
+$("v-projects").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.dataset.p) location.hash = "project-" + e.target.dataset.p; });
+
+/* ---------------- one booking ---------------- */
+async function renderProject(id, keepFocus) {
+  const focusKey = keepFocus && document.activeElement?.dataset?.k;
+  try { project = await api(`/api/admin/projects/${encodeURIComponent(id)}`); } catch { $("v-project").innerHTML = '<div class="empty">Booking not found. <a href="#projects">All bookings</a></div>'; return; }
+  const p = project, pid = esc(p.id);
+  const sched = p.payments.reduce((t, x) => t + x.amount, 0);
+  const first = p.events.find((e) => e.date)?.date;
+  const days = first ? Math.round((new Date(first) - new Date(today())) / 86400000) : null;
+  const firstName = String(p.client_name).split(/\s|&/)[0];
+  const invite = `Hi ${firstName}, your ${site?.studio?.studio?.name || "studio"} client portal is ready: ${portalUrl()}\nLog in with this WhatsApp number (${p.client_phone || "your number"}). You'll get a one-time code. There you can see your payment schedule, sign the agreement, check the event plan, share your moodboard and follow your album.`;
+  const input = (kind, rid, name, val, type = "text", extra = "") => `<input data-k="${kind}:${rid}:${name}" name="${name}" type="${type}" value="${esc(val)}" ${extra} aria-label="${name.replace("_", " ")}">`;
+  $("v-project").innerHTML = `
+  <div class="phead"><a class="btn sm" href="#projects">← Bookings</a><h2>${esc(p.title)}</h2>
+    <select data-k="p::status" name="status" aria-label="Booking status">${["active", "completed", "cancelled"].map((s) => `<option ${s === p.status ? "selected" : ""}>${s}</option>`).join("")}</select>
+    ${days !== null ? `<span class="pill ${days < 0 ? "" : days <= 14 ? "warn" : ""}">${days < 0 ? "Events done" : days === 0 ? "First event today" : days + " days to go"}</span>` : ""}
+    <span style="margin-left:auto" class="row">${p.client_phone ? `<a class="btn primary" href="${wa(p.client_phone)}" target="_blank" rel="noopener">WhatsApp ${esc(firstName)}</a><a class="btn" href="tel:${esc(p.client_phone)}">Call</a>` : ""}${p.lead_id ? `<a class="btn" href="#enquiries" data-lead="${esc(p.lead_id)}">Original enquiry</a>` : ""}</span></div>
+  <div class="pgrid">
+    <div class="card s8"><h3>Details</h3><div class="fields">
+      <label>Booking title${input("p", "", "title", p.title)}</label><label>Client name${input("p", "", "client_name", p.client_name)}</label>
+      <label>Phone (WhatsApp)${input("p", "", "client_phone", p.client_phone || "")}</label><label>Email${input("p", "", "client_email", p.client_email || "", "email")}</label>
+      <label>Package${input("p", "", "package", p.package || "")}</label><label>Agreed total (₹)${input("p", "", "total_amount", p.total_amount, "number", 'min="0" step="500"')}</label>
+      <label>WhatsApp group link${input("p", "", "whatsapp_group_url", p.whatsapp_group_url || "", "url", 'placeholder="https://chat.whatsapp.com/…"')}</label><label>Pinterest board${input("p", "", "pinterest_url", p.pinterest_url || "", "url", 'placeholder="https://pinterest.com/…"')}</label>
+    </div><label class="lbl" style="margin-top:10px">Studio notes (private)<textarea data-k="p::studio_notes" name="studio_notes">${esc(p.studio_notes || "")}</textarea></label></div>
+    <div class="card s4"><h3>Money</h3><div class="stat"><b>${inr(p.paid)}</b><span>paid of ${inr(p.total_amount)} · ${inr(p.due)} to collect</span></div><div class="bar"><i style="width:${p.total_amount ? Math.min(100, Math.round((p.paid / p.total_amount) * 100)) : 0}%"></i></div>
+      ${sched !== p.total_amount ? `<p class="pill warn" style="margin-top:10px;white-space:normal">The payment schedule adds up to ${inr(sched)}, not ${inr(p.total_amount)}.</p>` : ""}
+      <h3 style="margin-top:18px">Client portal</h3><p class="note">Send the couple their login link. They sign in with their WhatsApp number and a one-time code.</p>
+      <div class="row"><button class="btn sm" id="copyInvite">Copy invite</button>${p.client_phone ? `<a class="btn sm primary" href="${wa(p.client_phone, invite)}" target="_blank" rel="noopener">Send on WhatsApp</a>` : ""}<a class="btn sm" href="portal.html" target="_blank" rel="noopener">Open portal</a></div>
+      ${p.whatsapp_group_url ? `<a class="btn sm" href="${esc(p.whatsapp_group_url)}" target="_blank" rel="noopener">Open WhatsApp group</a>` : '<p class="note">Tip: create a WhatsApp group with the couple and your team, then paste its invite link above so it shows in their portal.</p>'}</div>
+
+    <div class="card s12"><h3>Event schedule &amp; team <button class="btn sm" data-add="events">+ Add event</button></h3>
+      <div class="tbl"><table class="ed"><thead><tr><th style="width:15%">Event</th><th style="width:13%">Date</th><th style="width:9%">Start</th><th style="width:9%">End</th><th style="width:18%">Venue</th><th>Team</th><th style="width:15%">Notes</th><th></th></tr></thead><tbody>
+      ${p.events.map((e) => `<tr data-kind="events" data-id="${esc(e.id)}"><td>${input("events", e.id, "name", e.name)}${e.client_confirmed ? '<span class="pill ok">Couple confirmed</span>' : e.updated_by === "client" ? '<span class="pill warn">Couple edited</span>' : ""}</td><td>${input("events", e.id, "date", e.date || "", "date")}</td><td>${input("events", e.id, "start_time", e.start_time || "", "time")}</td><td>${input("events", e.id, "end_time", e.end_time || "", "time")}</td><td>${input("events", e.id, "venue", e.venue || "")}</td>
+        <td><div class="chips">${team.map((t) => `<button type="button" class="chip" data-team="${esc(t.id)}" aria-pressed="${e.team.includes(t.id)}" title="${esc(t.role)}">${esc(t.name.split(" ")[0])}</button>`).join("")}</div></td><td>${input("events", e.id, "notes", e.notes || "")}</td><td><button class="btn x" data-del="events" aria-label="Delete event">×</button></td></tr>`).join("") || '<tr><td colspan="8" class="empty">No events yet.</td></tr>'}
+      </tbody></table></div><p class="note">Tap a name to assign them to the event. Assigned team members show in the couple's portal with a WhatsApp button.</p></div>
+
+    <div class="card s7"><h3>Payment schedule <button class="btn sm" data-add="payments">+ Add payment</button></h3>
+      <div class="tbl"><table class="ed"><thead><tr><th>Instalment</th><th style="width:20%">Amount</th><th style="width:22%">Due</th><th style="width:20%">Paid</th><th></th></tr></thead><tbody>
+      ${p.payments.map((x) => { const late = !x.paid_at && x.due_date && x.due_date < today(); return `<tr data-kind="payments" data-id="${esc(x.id)}"><td>${input("payments", x.id, "label", x.label)}${late ? '<span class="pill hot">Overdue</span>' : ""}</td><td>${input("payments", x.id, "amount", x.amount, "number", 'min="0" step="500"')}</td><td>${input("payments", x.id, "due_date", x.due_date || "", "date")}</td>
+        <td>${x.paid_at ? `<span class="pill ok">Paid ${fmtDate(x.paid_at)}</span><br><button class="btn sm" data-unpay>Undo</button>` : `<button class="btn sm gold" data-pay>Mark paid</button>${p.client_phone ? `<br><a class="btn sm" style="margin-top:4px" target="_blank" rel="noopener" href="${wa(p.client_phone, `Hi ${firstName}, a gentle reminder: ${x.label} of ${inr(x.amount)} is due${x.due_date ? " on " + fmtDate(x.due_date) : ""}. Details are in your client portal: ${portalUrl()}. Thank you!`)}">Remind</a>` : ""}`}</td><td><button class="btn x" data-del="payments" aria-label="Delete payment">×</button></td></tr>`; }).join("") || '<tr><td colspan="5" class="empty">No payments yet.</td></tr>'}
+      </tbody></table></div></div>
+
+    <div class="card s5"><h3>Agreement ${p.contract_signed_at ? '<span class="pill ok">Signed</span>' : '<span class="pill warn">Waiting for signature</span>'}</h3>
+      ${p.contract_signed_at ? `<p class="note">Signed by <b>${esc(p.contract_signed_name)}</b> on ${esc(p.contract_signed_at)} UTC through the client portal.</p><div class="contract">${esc(p.contract_text)}</div>` : `<p class="note">The couple reads and signs this in their portal. You can edit it until they sign.</p><textarea data-k="p::contract_text" name="contract_text" style="min-height:240px;font-size:13px">${esc(p.contract_text || "")}</textarea>`}</div>
+
+    <div class="card s7"><h3>Deliverables <button class="btn sm" data-add="deliverables">+ Add</button></h3>
+      <div class="tbl"><table class="ed"><thead><tr><th>Item</th><th style="width:20%">Status</th><th style="width:20%">Expected</th><th style="width:26%">Link (shown when ready)</th><th></th></tr></thead><tbody>
+      ${p.deliverables.map((d) => `<tr data-kind="deliverables" data-id="${esc(d.id)}"><td>${input("deliverables", d.id, "name", d.name)}</td><td><select data-k="deliverables:${esc(d.id)}:status" name="status" aria-label="Status">${Object.entries(DSTAT).map(([k, v]) => `<option value="${k}" ${k === d.status ? "selected" : ""}>${v}</option>`).join("")}</select></td><td>${input("deliverables", d.id, "eta", d.eta || "", "date")}</td><td>${input("deliverables", d.id, "link", d.link || "", "url", 'placeholder="https://…"')}</td><td><button class="btn x" data-del="deliverables" aria-label="Delete">×</button></td></tr>`).join("") || '<tr><td colspan="5" class="empty">No deliverables yet.</td></tr>'}
+      </tbody></table></div></div>
+
+    <div class="card s5"><h3>Client requests</h3><ul class="list">${p.requests.map((r) => `<li><span>${esc(r.text)}<br><span class="muted">${esc(ago(r.created_at))}</span></span>${r.status === "open" ? `<button class="btn sm" data-reqdone="${esc(r.id)}">Mark done</button>` : '<span class="pill ok">Done</span>'}</li>`).join("") || '<li class="empty">No requests yet. Couples can send them from their portal.</li>'}</ul></div>
+
+    <div class="card s12"><h3>Moodboard ${p.pinterest_url ? `<a class="btn sm" href="${esc(p.pinterest_url)}" target="_blank" rel="noopener">Open Pinterest board</a>` : ""}</h3>
+      <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px">${p.moodboard.map((m) => `<div class="card" style="padding:10px;background:var(--tint)"><span class="pill">${m.added_by === "client" ? "From the couple" : "From the studio"}</span>${m.url ? `<p style="margin:6px 0;overflow-wrap:anywhere"><a href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${esc(m.url.replace(/^https?:\/\/(www\.)?/, "").slice(0, 60))}</a></p>` : ""}${m.note ? `<p style="margin:6px 0">${esc(m.note)}</p>` : ""}<button class="btn sm" data-mdel="${esc(m.id)}">Remove</button></div>`).join("") || '<p class="note">Nothing yet. Couples add inspiration links and notes from their portal.</p>'}</div>
+      <form class="row" id="moodForm" style="margin-top:10px"><input name="url" type="url" placeholder="Inspiration link" style="flex:1 1 220px" aria-label="Inspiration link"><input name="note" placeholder="Note for the couple or team" style="flex:2 1 260px" aria-label="Note"><button class="btn">Add</button></form></div>
+  </div>`;
+  if (focusKey) document.querySelector(`[data-k="${CSS.escape(focusKey)}"]`)?.focus();
+  $("copyInvite").onclick = () => navigator.clipboard?.writeText(invite).then(() => toast("Invite copied"), () => toast("Couldn't copy"));
+}
+const v = $("v-project");
+v.addEventListener("change", async (e) => {
+  const el = e.target; if (!el.dataset.k) return;
+  const [kind, rid, name] = el.dataset.k.split(":");
+  let val = el.value; if (el.type === "number") val = Math.round(Number(val) || 0);
+  if (kind === "p") await tryApi(`/api/admin/projects/${project.id}`, { method: "PATCH", body: { [name]: val } }).catch(() => {});
+  else await tryApi(`/api/admin/projects/${project.id}/${kind}`, { method: "POST", body: { id: rid, [name]: val } }).catch(() => {});
+  renderProject(project.id, true);
+});
+v.addEventListener("click", async (e) => {
+  const t = e.target, tr = t.closest("tr[data-kind]");
+  const go = async (path, opts) => { await tryApi(`/api/admin/projects/${project.id}${path}`, opts).catch(() => {}); renderProject(project.id); };
+  if (t.dataset.add) return go(`/${t.dataset.add}`, { method: "POST", body: t.dataset.add === "events" ? { name: "New event" } : t.dataset.add === "payments" ? { label: "Payment", amount: 0 } : { name: "New deliverable" } });
+  if (t.dataset.del && tr && confirmDel()) return go(`/${tr.dataset.kind}/${tr.dataset.id}`, { method: "DELETE" });
+  if (t.dataset.team && tr) { const ev = project.events.find((x) => x.id === tr.dataset.id); const set = new Set(ev.team); set.has(t.dataset.team) ? set.delete(t.dataset.team) : set.add(t.dataset.team); return go("/events", { method: "POST", body: { id: ev.id, team: [...set] } }); }
+  if (t.matches("[data-pay]")) return go("/payments", { method: "POST", body: { id: tr.dataset.id, paid: true } });
+  if (t.matches("[data-unpay]")) return go("/payments", { method: "POST", body: { id: tr.dataset.id, paid: false } });
+  if (t.dataset.reqdone) return go(`/requests/${t.dataset.reqdone}`, { method: "PATCH", body: { status: "done" } });
+  if (t.dataset.mdel) return go(`/moodboard/${t.dataset.mdel}`, { method: "DELETE" });
+  if (t.dataset.lead) { sel = t.dataset.lead; sideFor = null; }
+});
+v.addEventListener("submit", async (e) => {
+  if (e.target.id !== "moodForm") return; e.preventDefault();
+  const url = e.target.url.value.trim(), note = e.target.note.value.trim(); if (!url && !note) return;
+  await tryApi(`/api/admin/projects/${project.id}/moodboard`, { method: "POST", body: url ? { kind: "link", url, note: note || undefined } : { kind: "note", note } }).catch(() => {});
+  renderProject(project.id);
+});
+let delOk = 0; const confirmDel = () => { if (Date.now() - delOk < 4000) return true; delOk = Date.now(); toast("Tap × again to delete"); return false; };
+
+/* ---------------- calendar ---------------- */
+async function renderCalendar() {
+  const [y, m] = calMonth.split("-").map(Number);
+  const start = new Date(Date.UTC(y, m - 1, 1)), lead = (start.getUTCDay() + 6) % 7;
+  const gridStart = addDays(calMonth + "-01", -lead), gridEnd = addDays(gridStart, 41);
+  const events = await api(`/api/admin/calendar?from=${gridStart}&to=${gridEnd}`);
+  const byDay = {}; events.forEach((e) => (byDay[e.date] ||= []).push(e));
+  const t = today(), label = start.toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" });
+  const cells = Array.from({ length: 42 }, (_, i) => { const d = addDays(gridStart, i); return `<div class="${d.slice(0, 7) !== calMonth ? "o" : ""} ${d === t ? "t" : ""}"><b>${Number(d.slice(8))}</b>${(byDay[d] || []).map((e) => `<a href="#project-${esc(e.project_id)}" title="${esc(e.name + " · " + e.title + (e.venue ? " · " + e.venue : "") + (e.team.length ? " · " + e.team.join(", ") : ""))}">${esc(e.start_time ? e.start_time + " " : "")}${esc(e.title)} · ${esc(e.name)}</a>`).join("")}</div>`; }).join("");
+  const monthEvents = events.filter((e) => e.date.startsWith(calMonth));
+  $("v-calendar").innerHTML = `<div class="tools"><h2 style="margin:0 auto 0 0">${label}</h2><button class="btn" data-mv="-1" aria-label="Previous month">‹</button><button class="btn" data-mv="0">Today</button><button class="btn" data-mv="1" aria-label="Next month">›</button></div>
+  <div class="cal">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => `<div class="h">${d}</div>`).join("")}${cells}</div>
+  <div class="card" style="margin-top:16px"><h3>This month's shoots</h3><ul class="list">${monthEvents.map((e) => `<li><span><b>${fmtDay(e.date)}</b> ${esc(e.start_time || "")} · ${esc(e.name)} · <a href="#project-${esc(e.project_id)}">${esc(e.title)}</a><br><span class="muted">${esc(e.venue || "Venue TBC")}</span></span><span class="muted">${e.team.length ? esc(e.team.join(", ")) : '<span class="pill hot">No team yet</span>'}</span></li>`).join("") || '<li class="empty">No shoots this month.</li>'}</ul></div>`;
+}
+$("v-calendar").addEventListener("click", (e) => { const b = e.target.closest("[data-mv]"); if (!b) return; const n = Number(b.dataset.mv); if (!n) calMonth = today().slice(0, 7); else { const [y, m] = calMonth.split("-").map(Number); const d = new Date(Date.UTC(y, m - 1 + n, 1)); calMonth = d.toISOString().slice(0, 7); } renderCalendar(); });
+
+/* ---------------- routing ---------------- */
+async function route() {
+  const h = location.hash.slice(1) || "dashboard";
+  const view = h.startsWith("project-") ? "project" : ["dashboard", "enquiries", "projects", "calendar"].includes(h) ? h : "dashboard";
+  document.querySelectorAll(".view").forEach((s) => s.classList.toggle("on", s.id === "v-" + view));
+  document.querySelectorAll("nav.tabs a").forEach((a) => a.setAttribute("aria-current", a.getAttribute("href") === "#" + (view === "project" ? "projects" : view) ? "page" : "false"));
+  try {
+    if (view === "dashboard") await renderDashboard();
+    if (view === "enquiries") { await loadLeads(); renderLeads(); }
+    if (view === "projects") await renderProjects();
+    if (view === "project") await renderProject(h.slice(8));
+    if (view === "calendar") await renderCalendar();
+  } catch (e) { $("v-" + view).innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+  if (view !== "project") window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+
+async function start() {
+  if (DEMO) { $("demoBar").hidden = false; $("csv").hidden = true; $("resetDemo").onclick = () => { window.DEMO_API.reset(); location.hash = "dashboard"; route(); toast("Demo data reset"); }; }
+  try { [site, team, packages] = await Promise.all([api("/api/site"), api("/api/admin/team"), api("/api/admin/packages")]); }
+  catch (e) { document.querySelector("main").innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+  $("studioName").innerHTML = `${esc(site.studio.studio.name)}<small>Studio CRM · enquiries, bookings, payments &amp; delivery</small>`;
+  document.title = site.studio.studio.name + " · Studio CRM";
+  await loadLeads().catch(() => {});
+  route();
+  setInterval(() => { if (location.hash === "#enquiries" && document.activeElement?.id !== "notes") loadLeads().then(renderLeads).catch(() => {}); }, 30000);
+}
+start();
+}
+</script>
+</body>
+</html>

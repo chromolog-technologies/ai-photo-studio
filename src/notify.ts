@@ -1,7 +1,7 @@
 // Tell the photographer about new leads and handoff requests.
 // For now: console log + optional webhook (e.g. a Zapier/Make hook that sends
 // WhatsApp or email). Direct WhatsApp alerts arrive with the WhatsApp phase.
-export async function notifyPhotographer(event: "new_lead" | "lead_updated" | "handoff", payload: Record<string, unknown>) {
+export async function notifyPhotographer(event: "new_lead" | "lead_updated" | "handoff" | "contract_signed" | "client_updated_event" | "client_request" | "payment_due", payload: Record<string, unknown>) {
   console.log(`[notify] ${event}`, JSON.stringify(payload));
   const url = process.env.NOTIFY_WEBHOOK_URL;
   if (!url) return;

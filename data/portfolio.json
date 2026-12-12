@@ -11,7 +11,8 @@
         "Hindu weddings"
       ],
       "instagram": "https://instagram.com/example",
-      "photo": "/portfolio/samples/team-arjun.svg"
+      "photo": "/portfolio/samples/team-arjun.svg",
+      "phone": "+91 90000 00001"
     },
     {
       "id": "sara",
@@ -23,7 +24,8 @@
         "Portraits"
       ],
       "instagram": "https://instagram.com/example",
-      "photo": "/portfolio/samples/team-sara.svg"
+      "photo": "/portfolio/samples/team-sara.svg",
+      "phone": "+91 90000 00002"
     },
     {
       "id": "faiz",
@@ -35,7 +37,8 @@
         "Drone"
       ],
       "instagram": "https://instagram.com/example",
-      "photo": "/portfolio/samples/team-faiz.svg"
+      "photo": "/portfolio/samples/team-faiz.svg",
+      "phone": "+91 90000 00003"
     },
     {
       "id": "neha",
@@ -47,7 +50,8 @@
         "Family portraits"
       ],
       "instagram": "https://instagram.com/example",
-      "photo": "/portfolio/samples/team-neha.svg"
+      "photo": "/portfolio/samples/team-neha.svg",
+      "phone": "+91 90000 00004"
     }
   ],
   "albums": [

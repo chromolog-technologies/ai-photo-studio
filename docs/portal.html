@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client portal</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f6,#140a0e);--card:light-dark(#fff,#22111a);--ink:light-dark(#231418,#f6ece8);--soft:light-dark(#6d5a5f,#c9b5b9);--line:light-dark(#eadfe1,#3a2129);--tint:light-dark(#f8f1f2,#1d0d14);--wine:#4a1528;--wine2:light-dark(#6b1f3a,#c46a8c);--gold:#d9a441;--hot:#c0392b;--good:#2f7d4f;--warn:#b7791f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+a{color:var(--wine2)}
+.demo{background:#2b0d18;color:#f6e7c8;font-size:13px;padding:8px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.demo b{color:var(--gold)}.demo a,.demo button{color:#fff;background:#ffffff1f;border:0;border-radius:6px;padding:4px 10px;text-decoration:none;cursor:pointer;font-size:13px}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-weight:600;color:var(--ink)}
+.btn.primary{background:var(--wine);color:#fff;border-color:var(--wine)}.btn.gold{background:var(--gold);color:#2b0d18;border-color:var(--gold)}
+.btn.wa{background:#1f8f4e;color:#fff;border-color:#1f8f4e}.btn.sm{min-height:34px;padding:5px 12px;font-size:14px}
+.btn:disabled{opacity:.6;cursor:default}
+input,textarea,select{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:11px 13px;font-size:16px;width:100%}
+textarea{min-height:90px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+.note{font-size:13px;color:var(--soft)}
+.err{color:var(--hot);font-size:14px;min-height:1.4em}
+/* login */
+.login{min-height:calc(100vh - 40px);display:grid;place-items:center;padding:30px 18px;background:radial-gradient(circle at 20% 10%,#6b1f3a55,transparent 50%),radial-gradient(circle at 90% 90%,#d9a44133,transparent 50%)}
+.login .box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:30px;max-width:420px;width:100%;box-shadow:0 20px 60px #4a152822}
+.login h1{font-size:34px}.login .logo{font-family:"Cormorant Garamond",serif;font-size:20px;color:var(--wine2);margin-bottom:12px}
+.hint{background:var(--tint);border:1px dashed var(--gold);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:14px}
+.code{font-size:28px;letter-spacing:.4em;text-align:center;font-weight:700}
+/* app */
+.top{background:var(--wine);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:58px}
+.top .logo{font-family:"Cormorant Garamond",serif;font-size:21px;margin-right:auto}.top .logo span{color:var(--gold)}
+.top button,.top select{background:#ffffff1f;color:#fff;border:0;border-radius:8px;padding:6px 12px;cursor:pointer;width:auto;font-size:14px}
+.top select option{color:#000}
+.hero{background:linear-gradient(135deg,#4a1528,#6b1f3a 60%,#8a5a1e);color:#fff;padding:34px 0 36px}
+.hero h1{font-size:clamp(34px,6vw,52px)}.hero p{margin:6px 0 0;opacity:.85}
+.count{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.count div{background:#ffffff1a;border:1px solid #ffffff33;border-radius:14px;padding:10px 16px;text-align:center;min-width:84px}
+.count b{display:block;font-size:30px;font-family:"Cormorant Garamond",serif;line-height:1.1}.count span{font-size:12px;opacity:.85}
+.jump{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto}
+.jump .wrap{display:flex;gap:4px;white-space:nowrap}
+.jump a{flex:none;padding:12px 12px;text-decoration:none;color:var(--soft);font-size:14px;font-weight:600;border-bottom:3px solid transparent}
+.jump a.on{color:var(--ink);border-color:var(--gold)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 6px 24px #4a15280d}
+.card h3{font-size:22px;margin-bottom:6px}
+.k{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--soft);font-weight:700}
+.big{font-size:28px;font-weight:700;line-height:1.2}
+.bar{height:10px;border-radius:6px;background:light-dark(#efe6e8,#3a2a30);overflow:hidden;margin:10px 0 6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#e6c071)}
+section.sec{padding:34px 0 6px;scroll-margin-top:50px}
+section.sec>h2{font-size:32px;margin-bottom:4px}
+section.sec>p.note{margin:0 0 16px;font-size:14px}
+.pill{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:700;background:light-dark(#eee,#333);white-space:nowrap}
+.pill.ok{background:#2f7d4f22;color:var(--good)}.pill.hot{background:#c0392b22;color:var(--hot)}.pill.warn{background:#b7791f22;color:var(--warn)}
+.rows{display:grid;gap:10px}
+.prow{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.prow b{font-size:17px}
+.event{display:grid;grid-template-columns:86px minmax(0,1fr);gap:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.date{background:var(--wine);color:#fff;border-radius:12px;text-align:center;padding:8px 4px;align-self:start}
+.date b{display:block;font:600 32px/1 "Cormorant Garamond",serif}.date span{font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.event h3{font-size:24px}
+.event dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:8px 0;font-size:15px}.event dt{color:var(--soft)}.event dd{margin:0}
+details.change{margin-top:8px}details.change summary{cursor:pointer;color:var(--wine2);font-weight:600;font-size:14px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:0 12px}
+.contract{white-space:pre-wrap;font-size:14px;line-height:1.7;max-height:360px;overflow:auto;background:var(--tint);border:1px solid var(--line);border-radius:12px;padding:16px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:500}.check input{width:22px;height:22px;flex:none;margin-top:2px}
+.mood{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.mood .card{padding:14px;position:relative}
+.mood .card a{overflow-wrap:anywhere}
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.av{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--wine),var(--gold));color:#fff;display:grid;place-items:center;font:600 22px "Cormorant Garamond",serif;margin-bottom:8px}
+.steps{display:flex;gap:4px;margin:10px 0 4px}.steps i{flex:1;height:6px;border-radius:4px;background:light-dark(#efe6e8,#3a2a30)}.steps i.on{background:var(--gold)}
+.foot{padding:40px 0;text-align:center;color:var(--soft);font-size:14px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2b0d18;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;z-index:99;box-shadow:0 6px 24px #0005;max-width:90vw}
+[hidden]{display:none!important}
+@media(max-width:560px){.event{grid-template-columns:minmax(0,1fr)}.date{display:flex;gap:8px;align-items:baseline;justify-content:center}.date b{font-size:24px}}
+</style>
+<script src="js/demo-data.js"></script>
+<script src="js/demo-api.js"></script>
+</head>
+<body>
+<div class="demo" id="demoBar" hidden><span><b>Chromolog demo</b> · what a couple sees after booking (sample data, stays in this browser)</span><a href="index.html">Studio website</a><a href="crm.html">Studio CRM</a><button id="resetDemo" type="button">Reset demo data</button></div>
+
+<div class="login" id="login" hidden>
+  <div class="box">
+    <div class="logo" id="loginStudio">Your studio</div>
+    <h1>Your wedding, all in one place</h1>
+    <p class="note" style="font-size:15px">Payments, agreement, event plan, moodboard and album progress. Log in with the WhatsApp number you booked with.</p>
+    <form id="phoneForm">
+      <label for="phone">WhatsApp number</label>
+      <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98470 11223" required>
+      <p class="err" id="phoneErr" role="alert"></p>
+      <button class="btn primary" style="width:100%">Send me a code</button>
+    </form>
+    <form id="codeForm" hidden>
+      <p class="note" id="sentMsg" style="font-size:15px"></p>
+      <label for="code">6-digit code</label>
+      <input id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" required>
+      <p class="err" id="codeErr" role="alert"></p>
+      <button class="btn primary" style="width:100%">Log in</button>
+      <button class="btn" type="button" id="back" style="width:100%;margin-top:8px">Use a different number</button>
+    </form>
+    <div class="hint" id="demoHint" hidden></div>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <div class="top"><div class="wrap"><div class="logo" id="topStudio"></div><select id="switch" aria-label="Choose booking" hidden></select><button id="logout" type="button">Log out</button></div></div>
+  <div class="hero"><div class="wrap"><p class="k" style="color:#f3d79b" id="heroPkg"></p><h1 id="heroName"></h1><p id="heroSub"></p><div class="count" id="count"></div></div></div>
+  <nav class="jump" aria-label="Sections"><div class="wrap" id="jump"></div></nav>
+  <main class="wrap" id="main"></main>
+  <div class="foot" id="foot"></div>
+</div>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const inr = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
+const today = () => new Date().toISOString().slice(0, 10);
+const fmtDate = (d) => d ? new Date(d.slice(0, 10) + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }) : "to be confirmed";
+const t12 = (t) => { if (!t) return ""; const [h, m] = t.split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
+const digits = (p) => String(p || "").replace(/\D/g, "");
+const DEMO = !!window.DEMO_API;
+const DSTEPS = ["pending", "in_progress", "ready", "delivered"], DLABEL = { pending: "Not started", in_progress: "Being edited", ready: "Ready", delivered: "Delivered" };
+let projects = [], cur = null, phoneVal = "";
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, { method: opts.method || "GET", headers: opts.body ? { "content-type": "application/json" } : {}, body: opts.body ? JSON.stringify(opts.body) : undefined, credentials: "same-origin" });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error || "Something went wrong. Please try again."), { status: r.status });
+  return j;
+}
+function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), 3200); }
+
+/* ---------- login ---------- */
+function showLogin(studioName) {
+  $("app").hidden = true; $("login").hidden = false;
+  if (studioName) $("loginStudio").textContent = studioName;
+  if (DEMO) { $("demoHint").hidden = false; $("demoHint").innerHTML = `<b>Demo login:</b> use <b>+91 98470 11223</b> (Anjali &amp; Rahul) or <b>+91 99610 22334</b> (Nikhil &amp; Divya). Any booking you create in the Studio CRM works too. The code appears here instead of on WhatsApp.`; }
+}
+$("phoneForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); $("phoneErr").textContent = ""; const b = e.target.querySelector("button"); b.disabled = true;
+  phoneVal = $("phone").value.trim();
+  try {
+    const r = await api("/api/portal/otp/request", { method: "POST", body: { phone: phoneVal } });
+    $("phoneForm").hidden = true; $("codeForm").hidden = false; $("sentMsg").textContent = r.message; $("code").value = ""; $("code").focus();
+    if (r.demo_code) { $("demoHint").hidden = false; $("demoHint").innerHTML = `<b>Demo code:</b> <span style="font-size:20px;letter-spacing:.2em">${esc(r.demo_code)}</span><br>In the real portal this arrives on the couple's WhatsApp.`; }
+  } catch (err) { $("phoneErr").textContent = err.message; }
+  b.disabled = false;
+});
+$("codeForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); $("codeErr").textContent = ""; const b = e.target.querySelector("button"); b.disabled = true;
+  try { await api("/api/portal/otp/verify", { method: "POST", body: { phone: phoneVal, code: $("code").value.trim() } }); await load(); }
+  catch (err) { $("codeErr").textContent = err.message; }
+  b.disabled = false;
+});
+$("back").onclick = () => { $("codeForm").hidden = true; $("phoneForm").hidden = false; if (DEMO) showLogin(); };
+$("logout").onclick = async () => { await api("/api/portal/logout", { method: "POST" }).catch(() => {}); $("phoneForm").hidden = false; $("codeForm").hidden = true; showLogin(); };
+
+/* ---------- portal ---------- */
+async function load(keepId) {
+  let me;
+  try { me = await api("/api/portal/me"); }
+  catch (e) { if (e.status === 401) { const s = await api("/api/site").catch(() => null); showLogin(s?.studio?.studio?.name); return; } throw e; }
+  projects = me.projects;
+  if (!projects.length) { showLogin(); $("phoneErr").textContent = "We couldn't find an active booking for this number."; return; }
+  cur = projects.find((p) => p.id === (keepId || cur?.id)) || projects[0];
+  $("login").hidden = true; $("app").hidden = false;
+  $("switch").hidden = projects.length < 2;
+  $("switch").innerHTML = projects.map((p) => `<option value="${esc(p.id)}" ${p.id === cur.id ? "selected" : ""}>${esc(p.title)}</option>`).join("");
+  render();
+}
+$("switch").onchange = (e) => { cur = projects.find((p) => p.id === e.target.value); render(); };
+
+function render() {
+  const p = cur, st = p.studio;
+  document.title = `${p.title} · ${st.name}`;
+  $("topStudio").innerHTML = esc(st.name).replace(/(\S+)$/, "<span>$1</span>");
+  const dated = p.events.filter((e) => e.date).sort((a, b) => a.date.localeCompare(b.date));
+  const next = dated.find((e) => e.date >= today());
+  const days = next ? Math.round((new Date(next.date) - new Date(today())) / 86400000) : null;
+  $("heroPkg").textContent = `${p.package} package`;
+  $("heroName").textContent = p.title;
+  $("heroSub").textContent = next ? `${next.name} · ${fmtDate(next.date)}${next.venue ? " · " + next.venue : ""}` : dated.length ? "Thank you for celebrating with us. Your memories are being crafted." : "Your event dates will appear here once confirmed.";
+  $("count").innerHTML = days !== null ? (days === 0 ? `<div><b>Today!</b><span>${esc(next.name)}</span></div>` : `<div><b>${days}</b><span>day${days === 1 ? "" : "s"} to go</span></div>`) + `<div><b>${p.events.length}</b><span>event${p.events.length === 1 ? "" : "s"}</span></div><div><b>${p.team.length}</b><span>team members</span></div>` : `<div><b>${p.deliverables.filter((d) => d.status === "delivered").length}/${p.deliverables.length}</b><span>delivered</span></div>`;
+  const secs = [["overview", "Overview"], ["payments", "Payments"], ["agreement", "Agreement"], ["schedule", "Schedule"], ["moodboard", "Moodboard"], ["team", "Your team"], ["deliverables", "Album & films"], ["help", "Ask us"]];
+  $("jump").innerHTML = secs.map(([id, t]) => `<a href="#${id}" data-j="${id}">${t}</a>`).join("");
+  const pct = p.total_amount ? Math.min(100, Math.round((p.paid / p.total_amount) * 100)) : 0;
+  const nd = p.next_due, late = nd && nd.due_date && nd.due_date < today();
+  const firstName = String(p.client_name).split(/\s|&/)[0];
+
+  $("main").innerHTML = `
+  <div class="cards" id="overview">
+    <div class="card"><div class="k">Payments</div><div class="big">${inr(p.paid)} <span class="note" style="font-size:15px;font-weight:500">of ${inr(p.total_amount)}</span></div><div class="bar"><i style="width:${pct}%"></i></div>
+      ${nd ? `<p style="margin:6px 0 0">Next: <b>${inr(nd.amount)}</b> ${nd.due_date ? (late ? `<span class="pill hot">was due ${fmtDate(nd.due_date)}</span>` : "by " + fmtDate(nd.due_date)) : ""}</p>` : '<p style="margin:6px 0 0"><span class="pill ok">All paid. Thank you!</span></p>'}</div>
+    <div class="card"><div class="k">Agreement</div>${p.contract.signed_at ? `<div class="big" style="color:var(--good)">Signed</div><p class="note" style="margin:4px 0 0">by ${esc(p.contract.signed_name)}</p>` : `<div class="big">Waiting for you</div><a class="btn gold sm" href="#agreement" style="margin-top:8px">Read &amp; sign</a>`}</div>
+    <div class="card"><div class="k">Stay in touch</div>${p.whatsapp_group_url ? `<p style="margin:4px 0 10px">Your WhatsApp group with the team.</p><a class="btn wa" href="${esc(p.whatsapp_group_url)}" target="_blank" rel="noopener">Join WhatsApp group</a>` : `<p style="margin:4px 0 10px">Message the studio any time.</p>`}${st.whatsapp ? `<a class="btn sm" style="margin-top:8px" href="https://wa.me/${digits(st.whatsapp)}" target="_blank" rel="noopener">WhatsApp ${esc(st.name)}</a>` : ""}</div>
+  </div>
+
+  <section class="sec" id="payments"><h2>Payments</h2><p class="note">Your schedule as agreed. The studio marks each payment once it's received.</p>
+    <div class="rows">${p.payments.map((x) => { const l = !x.paid_at && x.due_date && x.due_date < today(); return `<div class="prow"><span><b>${esc(x.label)}</b><br><span class="note">${x.paid_at ? "Paid on " + fmtDate(x.paid_at) : x.due_date ? "Due by " + fmtDate(x.due_date) : "Due date to be confirmed"}</span></span><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>${inr(x.amount)}</b>${x.paid_at ? '<span class="pill ok">Paid</span>' : l ? '<span class="pill hot">Overdue</span>' : '<span class="pill warn">Upcoming</span>'}${x.paid_at ? "" : `<button class="btn sm" data-paidmsg="${esc(x.id)}">I've paid this</button>`}</span></div>`; }).join("")}</div>
+    <p class="note" style="margin-top:10px">Pay by UPI or bank transfer using the details the studio shares on WhatsApp, then tap "I've paid this" so they can confirm it.</p></section>
+
+  <section class="sec" id="agreement"><h2>Agreement</h2>
+    ${p.contract.signed_at ? `<p class="note"><span class="pill ok">Signed</span> by ${esc(p.contract.signed_name)} on ${fmtDate(p.contract.signed_at)}. Keep this page for your records.</p><div class="contract">${esc(p.contract.text)}</div>`
+    : `<p class="note">Please read the agreement and sign it below. Your date is confirmed once it's signed and the advance is received.</p><div class="contract">${esc(p.contract.text)}</div>
+      <form id="signForm" class="card" style="margin-top:12px"><label for="signName">Type your full name to sign</label><input id="signName" autocomplete="name" required minlength="3" placeholder="${esc(p.client_name)}">
+      <label class="check"><input type="checkbox" id="agree" required> I have read and agree to this agreement on behalf of both of us.</label><p class="err" id="signErr" role="alert"></p><button class="btn gold">Sign agreement</button></form>`}</section>
+
+  <section class="sec" id="schedule"><h2>Event schedule</h2><p class="note">Check the details for each event. Confirm them, or tell us what's changed.</p>
+    <div class="rows">${p.events.map((e) => { const d = e.date ? new Date(e.date + "T00:00:00") : null; return `<div class="event"><div class="date">${d ? `<b>${d.getDate()}</b><span>${d.toLocaleDateString("en-IN", { month: "short" })} ${d.getFullYear()}</span>` : "<b>?</b><span>TBC</span>"}</div><div>
+      <h3>${esc(e.name)} ${e.client_confirmed ? '<span class="pill ok" style="font-family:Manrope;vertical-align:middle">Confirmed</span>' : ""}</h3>
+      <dl><dt>When</dt><dd>${d ? d.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" }) : "Date to be confirmed"}${e.start_time ? `, ${t12(e.start_time)}${e.end_time ? " to " + t12(e.end_time) : ""}` : ""}</dd><dt>Where</dt><dd>${esc(e.venue || "Venue to be confirmed")}</dd>${e.team.length ? `<dt>Team</dt><dd>${esc(e.team.join(", "))}</dd>` : ""}${e.notes ? `<dt>Notes</dt><dd>${esc(e.notes)}</dd>` : ""}</dl>
+      ${e.client_confirmed ? "" : `<button class="btn sm primary" data-confirm="${esc(e.id)}">These details are right</button>`}
+      <details class="change"><summary>Something changed? Update details</summary><form data-ev="${esc(e.id)}"><div class="two"><div><label>Start time</label><input type="time" name="start_time" value="${esc(e.start_time || "")}"></div><div><label>End time</label><input type="time" name="end_time" value="${esc(e.end_time || "")}"></div></div><label>Venue</label><input name="venue" value="${esc(e.venue || "")}" maxlength="200"><label>Notes for the team (rituals, family to capture, timings)</label><textarea name="notes" maxlength="1000">${esc(e.notes || "")}</textarea><button class="btn sm gold" style="margin-top:8px">Send update</button></form></details>
+    </div></div>`; }).join("")}</div>
+    <p class="note" style="margin-top:8px">Need to change a date? Please message us below or on WhatsApp so we can check availability.</p></section>
+
+  <section class="sec" id="moodboard"><h2>Moodboard</h2><p class="note">Share the looks, poses and moments you love. Our team reviews this before your events.</p>
+    ${p.pinterest_url ? `<a class="btn" href="${esc(p.pinterest_url)}" target="_blank" rel="noopener">Open our shared Pinterest board</a>` : ""}
+    <form id="moodForm" class="card" style="margin:12px 0"><div class="two"><div><label for="mUrl">Link (Pinterest, Instagram, any photo)</label><input id="mUrl" type="url" placeholder="https://"></div><div><label for="mNote">Or a note</label><input id="mNote" maxlength="1000" placeholder="e.g. Candid shots of grandparents"></div></div><p class="err" id="moodErr" role="alert"></p><button class="btn gold sm">Add to moodboard</button></form>
+    <div class="mood">${p.moodboard.map((m) => `<div class="card"><span class="pill">${m.added_by === "client" ? "You" : "Studio"}</span>${m.url ? `<p style="margin:8px 0 4px"><a href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${esc(m.url.replace(/^https?:\/\/(www\.)?/, "").slice(0, 70))}</a></p>` : ""}${m.note ? `<p style="margin:8px 0 4px">${esc(m.note)}</p>` : ""}${m.added_by === "client" ? `<button class="btn sm" data-mdel="${esc(m.id)}">Remove</button>` : ""}</div>`).join("") || '<p class="note">Nothing here yet. Add your first inspiration above.</p>'}</div></section>
+
+  <section class="sec" id="team"><h2>Your team</h2><p class="note">The people who'll be with you on the day.</p>
+    <div class="team">${p.team.map((t) => `<div class="card"><div class="av">${esc(t.name[0])}</div><b style="font-size:18px">${esc(t.name)}</b><br><span class="note">${esc(t.role)}</span>${t.phone ? `<br><a class="btn wa sm" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${digits(t.phone)}?text=${encodeURIComponent(`Hi ${t.name.split(" ")[0]}, this is ${firstName} (${p.title}).`)}">WhatsApp</a>` : ""}</div>`).join("") || '<p class="note">Your team will appear here once the studio assigns them to your events.</p>'}</div></section>
+
+  <section class="sec" id="deliverables"><h2>Album &amp; films</h2><p class="note">Follow your photos and films from editing to delivery.</p>
+    <div class="rows">${p.deliverables.map((d) => { const i = DSTEPS.indexOf(d.status); return `<div class="prow" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(d.name)}</b><span class="pill ${d.status === "delivered" ? "ok" : d.status === "ready" ? "ok" : d.status === "in_progress" ? "warn" : ""}">${DLABEL[d.status]}</span></div><div class="steps">${DSTEPS.map((_, j) => `<i class="${j <= i ? "on" : ""}"></i>`).join("")}</div><span class="note">${d.status === "delivered" ? "Delivered" : d.eta ? "Expected around " + fmtDate(d.eta) : "Timeline after your events"}</span>${d.link ? ` · <a href="${esc(d.link)}" target="_blank" rel="noopener noreferrer"><b>Open</b></a>` : ""}</div>`; }).join("")}</div></section>
+
+  <section class="sec" id="help"><h2>Ask us anything</h2><p class="note">Album selection, song choices, extra coverage, a change of plan… We'll reply on WhatsApp.</p>
+    <form id="reqForm" class="card"><label for="reqText">Your message</label><textarea id="reqText" maxlength="1000" required></textarea><p class="err" id="reqErr" role="alert"></p><button class="btn gold">Send to the studio</button></form>
+    <div class="rows" style="margin-top:12px">${p.requests.map((r) => `<div class="prow"><span>${esc(r.text)}</span>${r.status === "done" ? '<span class="pill ok">Answered</span>' : '<span class="pill warn">With the studio</span>'}</div>`).join("")}</div></section>`;
+  $("foot").innerHTML = `${esc(st.name)} · ${esc(st.phone || "")} · ${esc(st.email || "")}`;
+  bind(); spy();
+}
+
+function bind() {
+  const pid = cur.id, refresh = (msg) => { if (msg) toast(msg); return load(pid); };
+  $("signForm")?.addEventListener("submit", async (e) => { e.preventDefault(); $("signErr").textContent = "";
+    try { await api(`/api/portal/projects/${pid}/contract/sign`, { method: "POST", body: { name: $("signName").value.trim(), agree: $("agree").checked } }); refresh("Agreement signed. Thank you!"); } catch (err) { $("signErr").textContent = err.message; } });
+  $("moodForm").addEventListener("submit", async (e) => { e.preventDefault(); $("moodErr").textContent = ""; const url = $("mUrl").value.trim(), note = $("mNote").value.trim();
+    if (!url && !note) { $("moodErr").textContent = "Add a link or a note."; return; }
+    try { await api(`/api/portal/projects/${pid}/moodboard`, { method: "POST", body: url ? { kind: "link", url, note: note || undefined } : { kind: "note", note } }); refresh("Added to your moodboard"); } catch (err) { $("moodErr").textContent = err.message; } });
+  $("reqForm").addEventListener("submit", async (e) => { e.preventDefault(); $("reqErr").textContent = "";
+    try { await api(`/api/portal/projects/${pid}/requests`, { method: "POST", body: { text: $("reqText").value.trim() } }); refresh("Sent. The studio will get back to you."); } catch (err) { $("reqErr").textContent = err.message; } });
+  $("main").querySelectorAll("form[data-ev]").forEach((f) => f.addEventListener("submit", async (e) => { e.preventDefault();
+    try { await api(`/api/portal/projects/${pid}/events/${f.dataset.ev}`, { method: "POST", body: { start_time: f.start_time.value, end_time: f.end_time.value, venue: f.venue.value.trim(), notes: f.notes.value.trim(), client_confirmed: false } }); refresh("Thanks! The studio has your update."); } catch (err) { toast(err.message); } }));
+  $("main").onclick = async (e) => {
+    const c = e.target.closest("[data-confirm]"); if (c) { await api(`/api/portal/projects/${pid}/events/${c.dataset.confirm}`, { method: "POST", body: { client_confirmed: true } }).then(() => refresh("Confirmed"), (err) => toast(err.message)); }
+    const m = e.target.closest("[data-mdel]"); if (m) { await api(`/api/portal/projects/${pid}/moodboard/${m.dataset.mdel}`, { method: "DELETE" }).then(() => refresh(), (err) => toast(err.message)); }
+    const pm = e.target.closest("[data-paidmsg]"); if (pm) { const x = cur.payments.find((y) => y.id === pm.dataset.paidmsg); await api(`/api/portal/projects/${pid}/requests`, { method: "POST", body: { text: `Payment sent: ${x.label}, ${inr(x.amount)}. Please confirm.` } }).then(() => refresh("Thanks! The studio will confirm your payment."), (err) => toast(err.message)); }
+  };
+}
+let io;
+function spy() {
+  io?.disconnect();
+  io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) document.querySelectorAll("#jump a").forEach((a) => a.classList.toggle("on", a.dataset.j === en.target.id)); }), { rootMargin: "-40% 0px -55% 0px" });
+  ["overview", "payments", "agreement", "schedule", "moodboard", "team", "deliverables", "help"].forEach((id) => $(id) && io.observe($(id)));
+}
+
+if (DEMO) { $("demoBar").hidden = false; $("resetDemo").onclick = () => { window.DEMO_API.reset(); location.reload(); }; }
+load().catch((e) => { document.body.insertAdjacentHTML("beforeend", `<p class="err" style="text-align:center">${esc(e.message)}</p>`); });
+}
+</script>
+</body>
+</html>

@@ -256,5 +256,49 @@
       "album": "diya-karthik-prewed",
       "youtube": ""
     }
-  ]
+  ],
+  "crm": {
+    "payment_plan": [
+      {
+        "label": "Advance to confirm the date",
+        "percent": 30,
+        "due": "booking"
+      },
+      {
+        "label": "Before the first event",
+        "percent": 50,
+        "due": "-7"
+      },
+      {
+        "label": "On delivery",
+        "percent": 20,
+        "due": "+60"
+      }
+    ],
+    "deliverables": {
+      "silver": [
+        "Sneak peek photos",
+        "Online gallery",
+        "Premium album"
+      ],
+      "gold": [
+        "Sneak peek photos",
+        "Online gallery",
+        "Highlight film",
+        "Documentary video",
+        "Premium albums"
+      ],
+      "platinum": [
+        "Pre-wedding shoot photos",
+        "Sneak peek photos",
+        "Online gallery",
+        "Teaser",
+        "Highlight film",
+        "Documentary video",
+        "Premium albums",
+        "Parents' album"
+      ]
+    },
+    "contract_template": "SERVICES AGREEMENT\n\nThis agreement is between {studio} (\"the Studio\") and {client} (\"the Client\") for photography and film coverage of the events listed in the event schedule.\n\n1. SERVICES. The Studio will provide the {package} package as described in the quote, for a total fee of {total}.\n2. PAYMENTS. The fee is paid as per the payment schedule in the client portal. The date is reserved only after the advance is received.\n3. DELIVERY. Sneak peeks within 3 days of the event, the full online gallery within 4 weeks, films and albums within 8-10 weeks of the last event, subject to timely album selection by the Client.\n4. TRAVEL. Travel and stay outside Kochi district are charged at actuals.\n5. CANCELLATION. The advance is non-refundable but can be moved to a new date within 12 months, subject to availability.\n6. USAGE. The Studio may use selected images for its portfolio unless the Client asks otherwise in writing.\n7. LIABILITY. In the unlikely event that the Studio cannot attend due to circumstances beyond its control, it will arrange an equivalent photographer or refund the amounts paid for the affected event.\n\nSigned electronically through the client portal."
+  }
 }

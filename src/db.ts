@@ -6,7 +6,7 @@ import { mkdirSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 
 mkdirSync("./var", { recursive: true });
-const db = new DatabaseSync(process.env.DB_PATH ?? "./var/studio.db");
+export const db = new DatabaseSync(process.env.DB_PATH ?? "./var/studio.db");
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS conversations (
@@ -94,7 +94,8 @@ export function markHandoff(conversationId: string) {
 export function listLeads() {
   return db.prepare(`
     SELECT l.*, c.channel, c.handoff_requested,
-      (SELECT COUNT(*) FROM messages m WHERE m.conversation_id = c.id) AS message_count
+      (SELECT COUNT(*) FROM messages m WHERE m.conversation_id = c.id) AS message_count,
+      (SELECT p.id FROM projects p WHERE p.lead_id = l.id) AS project_id
     FROM leads l JOIN conversations c ON c.id = l.conversation_id
     ORDER BY l.updated_at DESC`).all();
 }

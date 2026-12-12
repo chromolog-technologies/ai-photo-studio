@@ -26,12 +26,12 @@ export function loadStudio(): Studio {
   return JSON.parse(readFileSync(process.env.STUDIO_FILE ?? "./data/studio.json", "utf8"));
 }
 
-export function checkAvailability(date: string) {
+export function checkAvailability(date: string, extraBooked: string[] = []) {
   const s = loadStudio();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { date, error: "Use YYYY-MM-DD format." };
   const today = new Date().toISOString().slice(0, 10);
   if (date < today) return { date, available: false, reason: "That date is in the past." };
-  const booked = s.booked_dates.includes(date);
+  const booked = s.booked_dates.includes(date) || extraBooked.includes(date);
   return {
     date,
     available: !booked,
@@ -43,7 +43,7 @@ export function checkAvailability(date: string) {
 
 // ---- Portfolio: team profiles + albums (data/portfolio.json) ----
 export type Portfolio = {
-  team: { id: string; name: string; role: string; bio: string; specialties?: string[]; instagram?: string; photo: string }[];
+  team: { id: string; name: string; role: string; bio: string; specialties?: string[]; instagram?: string; photo: string; phone?: string }[];
   albums: { id: string; title: string; category: string; location: string; date: string; team: string[]; description?: string; story?: string; featured?: boolean; cover?: string; images: { src: string; caption?: string }[] }[];
 };
 
@@ -88,5 +88,8 @@ export function findPortfolio(opts: { category?: string; photographer?: string; 
 export function publicSite() {
   const { booked_dates: _hidden, _note: _n1, ...studio } = loadStudio() as Studio & { _note?: string };
   const { _note: _n2, ...portfolio } = loadPortfolio() as Portfolio & { _note?: string };
-  return { studio, portfolio };
+  const { crm: _crm, ...publicStudio } = studio as typeof studio & { crm?: unknown };
+  // Team phone numbers are only shown to booked clients in their portal.
+  portfolio.team = portfolio.team.map(({ phone: _p, ...t }) => t as Portfolio["team"][number]);
+  return { studio: publicStudio, portfolio };
 }
