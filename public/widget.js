@@ -29,10 +29,10 @@
 
   var btn = document.createElement("button"); btn.className = "aps-btn"; btn.setAttribute("aria-label", "Open chat"); btn.textContent = "💬";
   var box = document.createElement("div"); box.className = "aps-box";
-  box.innerHTML = '<div class="aps-head"></div><div class="aps-log"></div><form class="aps-form"><input placeholder="Type your message…" maxlength="2000" /><button type="submit">Send</button></form>';
+  box.innerHTML = '<div class="aps-head"></div><div class="aps-log"></div><form class="aps-form"><input placeholder="Type your message…" maxlength="1000" /><button type="submit">Send</button></form>';
   var head = box.querySelector(".aps-head"); head.textContent = title;
   var sub = document.createElement("small"); sub.textContent = "Usually replies instantly · ";
-  var pf = document.createElement("a"); pf.href = API.replace("/api/chat", "/portfolio.html"); pf.target = "_blank"; pf.rel = "noopener"; pf.textContent = "See our work"; pf.style.color = "#fff";
+  var pf = document.createElement("a"); pf.href = API.replace("/api/chat", "/#portfolio"); pf.target = "_blank"; pf.rel = "noopener"; pf.textContent = "See our work"; pf.style.color = "#fff";
   sub.appendChild(pf); head.appendChild(sub);
   document.body.appendChild(btn); document.body.appendChild(box);
 
@@ -41,13 +41,17 @@
 
   function add(text, who, save) {
     var d = document.createElement("div"); d.className = "aps-msg " + (who === "me" ? "aps-me" : "aps-bot");
-    // Turn links in bot replies (e.g. portfolio albums) into clickable anchors, without using innerHTML.
-    text.split(/(https?:\/\/[^\s)]+)/g).forEach(function (part, i) {
-      if (i % 2 === 1 && who !== "me") {
-        var a = document.createElement("a"); a.href = part.replace(/[.,!?]+$/, ""); a.textContent = "View album ↗";
-        if (/portfolio\.html(#?)$/.test(a.href)) a.textContent = "View our portfolio ↗";
-        a.target = "_blank"; a.rel = "noopener"; a.style.color = color; a.style.fontWeight = "600"; d.appendChild(a);
-      } else d.appendChild(document.createTextNode(part));
+    // Album tokens [[album:id]] and https links in bot replies become clickable, without innerHTML.
+    var SITE = API.replace("/api/chat", "/");
+    text.split(/(\[\[album:[a-z0-9-]+\]\]|https?:\/\/[^\s)]+)/g).forEach(function (part) {
+      var m = part.match(/^\[\[album:([a-z0-9-]+)\]\]$/);
+      if (who !== "me" && (m || /^https:\/\//.test(part))) {
+        var a = document.createElement("a");
+        a.href = m ? SITE + "#album-" + m[1] : part.replace(/[.,!?]+$/, "");
+        a.textContent = m ? "View album \u2197" : a.href;
+        a.target = "_blank"; a.rel = "noopener"; a.style.color = color; a.style.fontWeight = "600"; a.style.marginRight = "6px";
+        d.appendChild(a);
+      } else if (!m) d.appendChild(document.createTextNode(part));
     });
     log.appendChild(d); log.scrollTop = log.scrollHeight;
     if (save) { history.push([who, text]); sessionStorage.setItem("aps_log", JSON.stringify(history.slice(-50))); }
@@ -64,7 +68,7 @@
     busy = true; input.value = ""; add(text, "me", true);
     var t = add("typing…", "bot", false); t.classList.add("aps-typing");
     fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sessionId: sid, message: text }) })
-      .then(function (r) { return r.json(); })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function (d) { t.remove(); add(d.reply || "Sorry, something went wrong. Please try again.", "bot", true); })
       .catch(function () { t.remove(); add("I couldn't connect. Please check your internet and try again.", "bot", false); })
       .finally(function () { busy = false; input.focus(); });

@@ -1,7 +1,8 @@
 // The enquiry assistant: Claude + three tools (availability, lead capture, handoff).
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
-import { appendMessage, getOrCreateConversation, loadMessages, markHandoff, upsertLead } from "./db.js";
+import { appendMessage, countMessages, getOrCreateConversation, loadMessages, markHandoff, setLeadSource, upsertLead } from "./db.js";
+import { keyedQueue } from "./limits.js";
 import { checkAvailability, findPortfolio, loadPortfolio, loadStudio, publicUrl, type Studio } from "./kb.js";
 import { notifyPhotographer } from "./notify.js";
 
@@ -9,6 +10,8 @@ const client = new Anthropic();
 const MODEL = process.env.CHAT_MODEL ?? "claude-opus-5-5";
 const EFFORT = (process.env.CHAT_EFFORT ?? "low") as "low" | "medium" | "high";
 const MAX_TOOL_ROUNDS = 6;
+const MAX_STORED_MESSAGES = 160; // long chats get handed to the photographer
+const queue = keyedQueue();
 
 type Channel = "web" | "whatsapp";
 
@@ -30,11 +33,13 @@ How to write:
 - Before saying a date is free, call check_availability. A date is only reserved after the agreement and advance.
 - Call save_lead as soon as you learn any useful detail, and again when you learn more. You don't need to tell the customer you are saving it.
 - Don't ask for everything at once. Ask for the phone number naturally, for example once they show real interest or ask for a quote.
-- When they want to see work, or ask about a style, venue type or a team member, call get_portfolio and share 1-3 album links that fit (paste the full link). Mention who on the team shot it.
+- When they want to see work, or ask about a style, venue type or a team member, call get_portfolio and share 1-3 albums that fit, and mention who on the team shot them. On the website, write each album as the token [[album:ID]] using the id from get_portfolio (the page turns it into a button). On WhatsApp, paste the album's full link instead.
 - You are an AI assistant. If someone asks, say so and offer to connect them with the photographer.
 
 STUDIO INFORMATION
-Name: ${s.studio.name}${s.studio.tagline ? ` (${s.studio.tagline})` : ""}
+Name: ${s.studio.name}${s.studio.tagline ? ` (${s.studio.tagline})` : ""}${s.studio.founded ? `, since ${s.studio.founded}` : ""}
+About: ${s.studio.about ?? ""}
+Address: ${s.studio.address ?? s.studio.city} · Hours: ${s.studio.hours ?? "n/a"}
 Based in: ${s.studio.city}. Covers: ${s.studio.areas_served.join("; ")}
 Contact: ${s.studio.phone} · ${s.studio.email}
 Portfolio: ${publicUrl()}/portfolio.html · Instagram: ${s.studio.instagram ?? "n/a"}
@@ -50,6 +55,9 @@ ${s.add_ons.map((a) => `- ${a.name}: ${money(a.price)}`).join("\n")}
 
 POLICIES
 ${Object.entries(s.policies).map(([k, v]) => `- ${k}: ${v}`).join("\n")}
+
+HOW BOOKING WORKS
+${(s.booking_steps ?? []).map((b, i) => `${i + 1}. ${b.title}: ${b.text}`).join("\n")}
 
 FAQ
 ${s.faqs.map((f) => `Q: ${f.q}\nA: ${f.a}`).join("\n")}`;
@@ -152,9 +160,27 @@ async function runTool(conversationId: string, channel: Channel, block: Anthropi
 const FALLBACK_REPLY =
   "Sorry, I couldn't answer that one. I've let the photographer know and they'll get back to you shortly.";
 
-/** Handle one incoming customer message and return the assistant's reply text. */
-export async function handleMessage(channel: Channel, externalId: string, text: string): Promise<string> {
+/** Handle one incoming customer message and return the assistant's reply text.
+ *  Messages in the same conversation are processed one at a time so history stays in order. */
+export function handleMessage(channel: Channel, externalId: string, text: string, profile?: { name?: string }): Promise<string> {
+  return queue(`${channel}:${externalId}`, () => reply(channel, externalId, text, profile));
+}
+
+const TOO_LONG_REPLY =
+  "Thanks for all the details! This chat has grown long, so I've asked the photographer to take it from here. They'll contact you shortly.";
+
+async function reply(channel: Channel, externalId: string, text: string, profile?: { name?: string }): Promise<string> {
   const conversationId = getOrCreateConversation(channel, externalId);
+  if (channel === "whatsapp" && countMessages(conversationId) === 0) {
+    // WhatsApp gives us the number (and usually a name) for free.
+    upsertLead(conversationId, { phone: "+" + externalId.replace(/^\+/, ""), name: profile?.name });
+    setLeadSource(conversationId, "whatsapp");
+  }
+  if (countMessages(conversationId) >= MAX_STORED_MESSAGES) {
+    markHandoff(conversationId);
+    await notifyPhotographer("handoff", { conversationId, channel, reason: "Very long chat, please take over", urgency: "normal" });
+    return TOO_LONG_REPLY;
+  }
   const userContent = [{ type: "text" as const, text }];
   appendMessage(conversationId, "user", userContent);
 

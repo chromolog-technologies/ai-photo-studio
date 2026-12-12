@@ -1,61 +1,73 @@
-# AI Photo Studio: wedding enquiry assistant (Chromolog)
+# AI Photo Studio: wedding studio website + AI enquiry assistant (Chromolog)
 
-An AI assistant that answers wedding photography enquiries on the studio's website,
-captures leads, and alerts the photographer. WhatsApp and the studio dashboard / client
-portal come next (see `PLAN.md`).
+A complete website for a wedding photography studio with an AI assistant that answers enquiries on the
+website and WhatsApp, captures leads, and alerts the photographer. Plan and roadmap: `PLAN.md`.
 
-## Client demo
-`docs/index.html` is a self-contained demo (studio website + chat, team portfolio, studio inbox) that GitHub Pages
-serves automatically on every push to `main` (see `.github/workflows/pages.yml`). On Pages the chat uses
-scripted replies; the full AI version runs from the Node server below.
+**Client demo:** https://chromolog-technologies.github.io/ai-photo-studio/ (scripted replies, browser-only inbox)
 
-## What's in the MVP
-- **Website chat widget** (`public/widget.js`): one `<script>` tag adds a chat bubble to any site.
-- **Claude-powered replies** (`src/bot.ts`): answers from the studio's packages, policies and FAQ, checks dates, collects details.
-  - Tools: `check_availability`, `save_lead`, `request_handoff`.
-- **Knowledge base** (`data/studio.json`): packages, add-ons, policies, FAQs, booked dates. **Currently sample data.**
-- **Team portfolio** (`/portfolio.html`): team profiles, albums filtered by type or photographer, full-screen photo viewer. Every album has a shareable link (`/portfolio.html#album=<id>`), and the chatbot sends matching albums when customers ask to see work. **Currently sample placeholders.**
-- **Enquiries page** (`/admin`): leads with wedding details, chat transcripts, status (new → contacted → quoted → booked/lost).
-- **Photographer alerts** (`src/notify.ts`): console log + optional webhook (e.g. Zapier → WhatsApp/email).
+## Features
+- **Studio website** (`public/index.html`): hero, about, recent weddings, packages and add-ons, how booking works,
+  testimonials (shown once you add real ones), FAQ, contact form, WhatsApp button, footer. Mobile-friendly, light/dark.
+- **Team portfolio** (`/#portfolio`): team profiles, albums filtered by type or photographer, full-screen viewer.
+  Every album has a link (`/#album-<id>`).
+- **AI assistant** (`src/bot.ts`, Claude): answers from the studio's data, checks dates, shares albums,
+  saves leads and hands over to the photographer. Same brain on the website chat, the embeddable widget and WhatsApp.
+- **WhatsApp Business** (`src/whatsapp.ts`): Cloud API webhook with signature check; replies as the assistant;
+  the customer's number and profile name are saved automatically.
+- **Enquiries page** (`/admin`): search, status/channel filters, "needs me" view, private studio notes,
+  mark handoffs handled, WhatsApp/call buttons, CSV export.
+- **Embeddable widget** (`public/widget.js`): add the chat to any other site with one script tag.
+- **Protection**: per-IP and per-chat rate limits, contact-form honeypot, admin login lockout, ordered
+  processing per conversation, very long chats handed to a person, CSV formula-injection guard.
 
 ## Run it locally
 ```bash
 npm install
-cp .env.example .env        # set ADMIN_PASSWORD
+cp .env.example .env        # set ADMIN_PASSWORD (and PUBLIC_URL when deployed)
 ant auth login              # or put ANTHROPIC_API_KEY in .env
 npm run dev
 ```
-- Demo website with the widget: http://localhost:3000/demo.html
-- Portfolio: http://localhost:3000/portfolio.html
+- Website: http://localhost:3000/
 - Enquiries: http://localhost:3000/admin (any username + ADMIN_PASSWORD)
 
-No API key yet? Set `MOCK_LLM=1` in `.env` to try the widget and enquiries page with canned replies.
+No API key yet? Set `MOCK_LLM=1` to try everything with canned replies.
 
-## Add it to the studio's website
+## Make it the real studio
+- `data/studio.json`: name, contact, about, packages, add-ons, policies, booking steps, FAQs, booked dates,
+  and `testimonials` (leave empty until you have real reviews).
+- `data/portfolio.json` + `public/portfolio/<album-id>/`: team and albums. List photos under `images` as
+  `{ "src": "/portfolio/<album-id>/01.jpg", "caption": "Ceremony" }` (web-sized JPGs, ~2000px). Delete
+  `public/portfolio/samples/` when nothing points to it.
+
+## Client demo (GitHub Pages)
+`npm run build:demo` turns `public/index.html` + the data files into `docs/index.html` (data inlined, scripted
+replies, an in-browser inbox). Pushing `docs/` to `main` redeploys GitHub Pages automatically.
+
+## WhatsApp setup
+1. Meta developer app → add WhatsApp → note the phone number ID and a permanent access token.
+2. Set `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET` in `.env`.
+3. Webhook URL `https://YOUR-SERVER/webhooks/whatsapp`, verify token as above, subscribe to `messages`.
+
+## Embed the widget elsewhere
 ```html
-<script src="https://YOUR-SERVER/widget.js" data-title="Studio Name" data-color="#8b5e3c" defer></script>
+<script src="https://YOUR-SERVER/widget.js" data-title="Studio Name" data-color="#4a1528" defer></script>
 ```
-WordPress: paste it into a "Custom HTML" footer block or a header/footer plugin. Wix: Settings → Custom Code.
-
-## Adding real photos
-1. Put photos in `public/portfolio/<album-id>/` (web-sized JPGs, about 2000px on the long side).
-2. In `data/portfolio.json`, edit the team and albums and list each photo under `images` as `{ "src": "/portfolio/<album-id>/01.jpg", "caption": "Ceremony" }`. Set `cover` to the best one.
-3. Delete `public/portfolio/samples/` once nothing points to it.
 
 ## Model and cost
-Default model is `claude-opus-5-5` at low effort (`CHAT_MODEL`, `CHAT_EFFORT` in `.env`). For lower cost,
-switch to `claude-sonnet-5-5` or `claude-haiku-5-5`. Studio info is prompt-cached so repeat turns are cheaper.
-Server-side refusal fallback is on (`fallbacks: "default"`).
+Default `claude-opus-5-5` at low effort (`CHAT_MODEL`, `CHAT_EFFORT`). Cheaper: `claude-sonnet-5-5` or
+`claude-haiku-5-5`. Studio info is prompt-cached. Server-side refusal fallback is on.
 
 ## Layout
 ```
-data/studio.json   knowledge base (edit me)
-data/portfolio.json team + albums (edit me)
-src/server.ts      HTTP server, widget API, admin API
-src/bot.ts         Claude conversation + tools
-src/db.ts          SQLite (node:sqlite) - conversations, messages, leads
-src/kb.ts          studio data + availability
-src/notify.ts      photographer alerts
-public/            widget.js, demo.html, portfolio.html, admin.html
+data/                studio.json, portfolio.json (edit these)
+src/server.ts        routes: website API, chat, contact form, WhatsApp webhook, admin
+src/bot.ts           Claude conversation + tools
+src/whatsapp.ts      WhatsApp Cloud API
+src/db.ts            SQLite (node:sqlite)
+src/kb.ts            studio data, availability, portfolio search
+src/limits.ts        rate limits, per-conversation queue
+src/notify.ts        photographer alerts (webhook)
+public/              index.html (site), admin.html, widget.js, portfolio/
+scripts/build-demo.mjs  builds docs/index.html
 ```
 Requires Node 22.13+.

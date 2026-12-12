@@ -4,12 +4,42 @@
     "name": "Golden Frame Weddings",
     "tagline": "Candid wedding stories, beautifully told",
     "city": "Kochi, Kerala",
-    "areas_served": ["Kerala (all districts)", "Bengaluru", "Destination weddings on request"],
+    "areas_served": [
+      "Kerala (all districts)",
+      "Bengaluru",
+      "Destination weddings on request"
+    ],
     "phone": "+91 90000 00000",
     "email": "hello@example.com",
     "instagram": "https://instagram.com/example",
-    "portfolio": "https://example.com/portfolio",
-    "languages": ["English", "Malayalam", "Hindi"]
+    "languages": [
+      "English",
+      "Malayalam",
+      "Hindi"
+    ],
+    "whatsapp": "+919000000000",
+    "address": "2nd Floor, Marine Drive, Kochi, Kerala 682031",
+    "hours": "Mon-Sat, 10 AM - 7 PM (chat assistant answers 24/7)",
+    "founded": 2016,
+    "about": "We're a small team of photographers and filmmakers who love weddings for the people in them: the nervous laugh before the vows, the grandmother who dances first, the friends who stay till the lights go off. We work quietly, guide you only when it helps, and deliver photos that still feel like the day years later.",
+    "highlights": [
+      {
+        "title": "Candid first",
+        "text": "Unposed moments, with gentle direction for portraits and family groups."
+      },
+      {
+        "title": "Films that feel like the day",
+        "text": "Highlight films, teasers and full documentaries, with licensed music."
+      },
+      {
+        "title": "Albums made to last",
+        "text": "Lay-flat premium albums designed with you, printed in Kerala."
+      },
+      {
+        "title": "Every tradition",
+        "text": "Hindu, Christian, Muslim and inter-faith weddings, across Kerala and beyond."
+      }
+    ]
   },
   "currency": "INR",
   "packages": [
@@ -18,29 +48,69 @@
       "name": "Silver",
       "price": 75000,
       "best_for": "Small weddings or a single-day ceremony",
-      "includes": ["1 event (up to 8 hours)", "1 candid photographer", "1 traditional photographer", "400+ edited photos", "Online gallery", "1 premium album (30 sheets)"]
+      "includes": [
+        "1 event (up to 8 hours)",
+        "1 candid photographer",
+        "1 traditional photographer",
+        "400+ edited photos",
+        "Online gallery",
+        "1 premium album (30 sheets)"
+      ]
     },
     {
       "id": "gold",
       "name": "Gold",
       "price": 145000,
       "best_for": "Most popular: wedding + reception",
-      "includes": ["2 events", "2 candid photographers", "1 traditional photographer", "1 cinematographer", "800+ edited photos", "3-5 min highlight film", "Full documentary video", "2 premium albums (40 sheets)"]
+      "includes": [
+        "2 events",
+        "2 candid photographers",
+        "1 traditional photographer",
+        "1 cinematographer",
+        "800+ edited photos",
+        "3-5 min highlight film",
+        "Full documentary video",
+        "2 premium albums (40 sheets)"
+      ]
     },
     {
       "id": "platinum",
       "name": "Platinum",
       "price": 240000,
       "best_for": "Multi-day weddings, full coverage",
-      "includes": ["Up to 4 events", "Pre-wedding shoot", "3 candid photographers", "2 cinematographers", "Drone coverage", "1200+ edited photos", "Teaser + highlight film + documentary", "2 premium albums + 1 parents' album"]
+      "includes": [
+        "Up to 4 events",
+        "Pre-wedding shoot",
+        "3 candid photographers",
+        "2 cinematographers",
+        "Drone coverage",
+        "1200+ edited photos",
+        "Teaser + highlight film + documentary",
+        "2 premium albums + 1 parents' album"
+      ]
     }
   ],
   "add_ons": [
-    { "name": "Pre-wedding / save-the-date shoot", "price": 35000 },
-    { "name": "Drone coverage (per event)", "price": 15000 },
-    { "name": "Extra photographer (per event)", "price": 12000 },
-    { "name": "Instagram reel (same-day edit)", "price": 10000 },
-    { "name": "Extra album (30 sheets)", "price": 18000 }
+    {
+      "name": "Pre-wedding / save-the-date shoot",
+      "price": 35000
+    },
+    {
+      "name": "Drone coverage (per event)",
+      "price": 15000
+    },
+    {
+      "name": "Extra photographer (per event)",
+      "price": 12000
+    },
+    {
+      "name": "Instagram reel (same-day edit)",
+      "price": 10000
+    },
+    {
+      "name": "Extra album (30 sheets)",
+      "price": 18000
+    }
   ],
   "policies": {
     "booking": "Dates are confirmed after a signed agreement and a 30% advance. 50% is due a week before the first event, the balance on delivery.",
@@ -49,9 +119,59 @@
     "cancellation": "The advance is non-refundable but can be moved to a new date within 12 months, subject to availability."
   },
   "faqs": [
-    { "q": "Do you give raw photos?", "a": "Yes, all selected raw photos are shared through the online gallery along with edited ones." },
-    { "q": "Can we customise a package?", "a": "Yes. Any package can be tailored; the photographer will share a custom quote." },
-    { "q": "Do you cover other religions' ceremonies?", "a": "Yes, we cover Hindu, Christian, Muslim and inter-faith weddings." }
+    {
+      "q": "Do you give raw photos?",
+      "a": "Yes, all selected raw photos are shared through the online gallery along with edited ones."
+    },
+    {
+      "q": "Can we customise a package?",
+      "a": "Yes. Any package can be tailored; the photographer will share a custom quote."
+    },
+    {
+      "q": "Do you cover other religions' ceremonies?",
+      "a": "Yes, we cover Hindu, Christian, Muslim and inter-faith weddings."
+    },
+    {
+      "q": "How far in advance should we book?",
+      "a": "Peak season (November to February) dates usually go 6-9 months ahead. For other months, 2-3 months is often fine."
+    },
+    {
+      "q": "Do you travel for destination weddings?",
+      "a": "Yes. Travel and stay outside Kochi district are charged at actuals, and we'll include them in your quote."
+    },
+    {
+      "q": "Can we choose the music for our film?",
+      "a": "Yes, you can suggest songs. We use properly licensed tracks so your film can be shared online."
+    }
   ],
-  "booked_dates": ["2026-12-20", "2026-12-27", "2027-01-10", "2027-01-24", "2027-02-07"]
+  "booked_dates": [
+    "2026-12-20",
+    "2026-12-27",
+    "2027-01-10",
+    "2027-01-24",
+    "2027-02-07"
+  ],
+  "booking_steps": [
+    {
+      "title": "Tell us about your day",
+      "text": "Chat with our assistant or send the form. We reply the same day."
+    },
+    {
+      "title": "Get your quote",
+      "text": "We tailor a package to your events, venue and budget."
+    },
+    {
+      "title": "Confirm your date",
+      "text": "Sign the agreement and pay a 30% advance to reserve the date."
+    },
+    {
+      "title": "Plan together",
+      "text": "A planning call to fix timings, family lists and must-have shots."
+    },
+    {
+      "title": "Relive it",
+      "text": "Sneak peeks in 3 days, full gallery in 4 weeks, films and albums in 8-10 weeks."
+    }
+  ],
+  "testimonials": []
 }

@@ -39,6 +39,11 @@ CREATE TABLE IF NOT EXISTS leads (
 );
 `);
 
+// Light migrations for databases created by earlier versions.
+const leadCols = (db.prepare("PRAGMA table_info(leads)").all() as { name: string }[]).map((c) => c.name);
+if (!leadCols.includes("studio_notes")) db.exec("ALTER TABLE leads ADD COLUMN studio_notes TEXT");
+if (!leadCols.includes("source")) db.exec("ALTER TABLE leads ADD COLUMN source TEXT");
+
 export function getOrCreateConversation(channel: string, externalId: string): string {
   const row = db
     .prepare("SELECT id FROM conversations WHERE channel = ? AND external_id = ?")
@@ -101,6 +106,30 @@ export function listConversations() {
     FROM conversations c ORDER BY c.updated_at DESC LIMIT 200`).all();
 }
 
-export function setLeadStatus(id: string, status: string) {
-  db.prepare("UPDATE leads SET status = ?, updated_at = datetime('now') WHERE id = ?").run(status, id);
+export function updateLead(id: string, patch: { status?: string; studio_notes?: string; handoff_done?: boolean }) {
+  if (patch.status !== undefined)
+    db.prepare("UPDATE leads SET status = ?, updated_at = datetime('now') WHERE id = ?").run(patch.status, id);
+  if (patch.studio_notes !== undefined)
+    db.prepare("UPDATE leads SET studio_notes = ?, updated_at = datetime('now') WHERE id = ?").run(patch.studio_notes, id);
+  if (patch.handoff_done)
+    db.prepare("UPDATE conversations SET handoff_requested = 0 WHERE id = (SELECT conversation_id FROM leads WHERE id = ?)").run(id);
+}
+
+export function setLeadSource(conversationId: string, source: string) {
+  db.prepare("UPDATE leads SET source = COALESCE(source, ?) WHERE conversation_id = ?").run(source, conversationId);
+}
+
+export function countMessages(conversationId: string): number {
+  return (db.prepare("SELECT COUNT(*) AS n FROM messages WHERE conversation_id = ?").get(conversationId) as { n: number }).n;
+}
+
+export function leadsCsv(): string {
+  const rows = listLeads() as Record<string, unknown>[];
+  const cols = ["created_at", "status", "channel", "name", "phone", "email", "event_type", "event_date", "venue_city", "guest_count", "budget", "package_interest", "notes", "studio_notes"];
+  const cell = (v: unknown) => {
+    let s = v == null ? "" : String(v);
+    if (/^(=|@|\t|[+-](?![\d ]))/.test(s)) s = "'" + s; // stop spreadsheet formula injection
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  return [cols.join(","), ...rows.map((r) => cols.map((c) => cell(r[c])).join(","))].join("\n");
 }

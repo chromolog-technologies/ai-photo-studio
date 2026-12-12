@@ -3,7 +3,13 @@
 import { readFileSync } from "node:fs";
 
 export type Studio = {
-  studio: { name: string; city: string; areas_served: string[]; phone: string; email: string; portfolio?: string; instagram?: string; languages: string[]; tagline?: string };
+  studio: {
+    name: string; city: string; areas_served: string[]; phone: string; email: string; instagram?: string; languages: string[];
+    tagline?: string; whatsapp?: string; address?: string; hours?: string; founded?: number; about?: string;
+    highlights?: { title: string; text: string }[];
+  };
+  booking_steps?: { title: string; text: string }[];
+  testimonials?: { couple: string; text: string; event?: string }[];
   currency: string;
   packages: { id: string; name: string; price: number; best_for: string; includes: string[] }[];
   add_ons: { name: string; price: number }[];
@@ -48,7 +54,7 @@ export function publicUrl(): string {
 /** Albums matching an optional category / photographer / free-text query, with shareable links. */
 export function findPortfolio(opts: { category?: string; photographer?: string; query?: string }) {
   const p = loadPortfolio();
-  const base = `${publicUrl()}/portfolio.html`;
+  const base = `${publicUrl()}/#portfolio`;
   const lc = (s?: string) => (s ?? "").toLowerCase();
   const member = opts.photographer
     ? p.team.find((t) => t.id === lc(opts.photographer) || lc(t.name).includes(lc(opts.photographer)))
@@ -62,13 +68,21 @@ export function findPortfolio(opts: { category?: string; photographer?: string; 
     .map((a) => ({
       title: a.title, category: a.category, location: a.location, date: a.date, description: a.description,
       captured_by: a.team.map((id) => p.team.find((t) => t.id === id)?.name).filter(Boolean),
-      link: `${base}#album=${a.id}`,
+      id: a.id,
+      link: `${publicUrl()}/#album-${a.id}`,
     }));
   return {
     portfolio_page: base,
-    photographer_page: member ? `${base}#photographer=${member.id}` : undefined,
+    photographer: member?.name,
     team: p.team.map((t) => ({ name: t.name, role: t.role, specialties: t.specialties })),
     albums,
     categories: [...new Set(p.albums.map((a) => a.category))],
   };
+}
+
+/** Everything the public website needs (no booked dates or internal notes). */
+export function publicSite() {
+  const { booked_dates: _hidden, _note: _n1, ...studio } = loadStudio() as Studio & { _note?: string };
+  const { _note: _n2, ...portfolio } = loadPortfolio() as Portfolio & { _note?: string };
+  return { studio, portfolio };
 }
