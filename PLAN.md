@@ -91,3 +91,22 @@ the front door, and every enquiry becomes a project the studio and the couple bo
 3. Projects, payments schedule, event schedule (studio dashboard)
 4. Client portal (OTP login, contract e-sign, moodboard, deliverables)
 5. Multi-studio SaaS under Chromolog (each studio gets its own branding and bot)
+
+---
+
+## Added: Wedding website builder for couples (from the second reference video)
+
+Concept (seen in stills of a reel for a planner's "make your wedding website yourself" tool): the planner gives the
+couple a 6-digit code, and the couple builds their own wedding website in 7 steps: names/date/venue, pick a design,
+choose an opening animation, add music, story/schedule/gifts, then turn on RSVP (password, attendance, guest count,
+blessing, dietary preference, custom questions, WhatsApp). It closes with "Know someone just engaged? Send it".
+
+How it fits here (our own designs and names, not copied):
+- Every booking in the CRM gets a website code; the studio sends it on WhatsApp in one tap, and it's in the portal.
+- Builder at `/website.html` with a live phone preview; public site at `/w/<slug>`.
+- RSVPs flow back to the CRM (totals, food counts, CSV) and the couple's portal.
+- Growth loop: each wedding site credits the studio and lets guests share it or ask about their own wedding.
+- The chatbot sells it ("a wedding website comes with every booking") and serves booked couples their code/link.
+
+Later ideas: photo gallery on the site after delivery (link the online gallery), WhatsApp reminders to guests who
+haven't replied, Malayalam text option, custom domain for premium packages.

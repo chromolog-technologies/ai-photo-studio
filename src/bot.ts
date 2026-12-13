@@ -5,7 +5,8 @@ import { appendMessage, countMessages, getOrCreateConversation, loadMessages, ma
 import { keyedQueue } from "./limits.js";
 import { checkAvailability, findPortfolio, loadPortfolio, loadStudio, publicUrl, type Studio } from "./kb.js";
 import { notifyPhotographer } from "./notify.js";
-import { bookedDates, clientBrief } from "./crm.js";
+import { bookedDates, clientBrief, projectsForPhone } from "./crm.js";
+import { websiteBrief } from "./website.js";
 
 const client = new Anthropic();
 const MODEL = process.env.CHAT_MODEL ?? "claude-opus-5-5";
@@ -202,7 +203,10 @@ async function reply(channel: Channel, externalId: string, text: string, profile
     { type: "text", text: systemPrompt(studio), cache_control: { type: "ephemeral" } },
     { type: "text", text: `Today is ${new Date().toDateString()}. Channel: ${channel === "whatsapp" ? "WhatsApp (plain text, no markdown)" : "website chat (plain text, keep it short)"}.` },
   ];
-  if (brief) system.push({ type: "text", text: `${brief}\nClient portal: ${publicUrl()}/portal.html (they log in with this WhatsApp number and a one-time code).` });
+  if (brief) {
+    const sites = projectsForPhone(externalId).map((id) => websiteBrief(id, publicUrl())).join("\n");
+    system.push({ type: "text", text: `${brief}\nClient portal: ${publicUrl()}/portal.html (they log in with this WhatsApp number and a one-time code).\n${sites}\nIf they ask about their wedding website, invitations or RSVPs, give them the builder link and their website code, and the live link if it's published. Only share the code on this WhatsApp chat.` });
+  }
 
   for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
     const messages = loadMessages(conversationId) as Anthropic.Beta.BetaMessageParam[];

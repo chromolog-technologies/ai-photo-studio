@@ -142,6 +142,8 @@ async function api(path, opts = {}) {
 }
 function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), 2600); }
 const tryApi = async (...a) => { try { return await api(...a); } catch (e) { toast(e.message); throw e; } };
+const siteLink = (slug) => DEMO ? new URL("wedding.html?w=" + encodeURIComponent(slug), location.href).href : `${location.origin}/w/${slug}`;
+const builderUrl = (code) => new URL("website.html#code=" + code, location.href).href;
 const portalUrl = () => new URL("portal.html", location.href).href.replace(/#.*$/, "");
 const memberName = (id) => team.find((t) => t.id === id)?.name || id;
 
@@ -276,7 +278,8 @@ $("v-projects").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.
 /* ---------------- one booking ---------------- */
 async function renderProject(id, keepFocus) {
   const focusKey = keepFocus && document.activeElement?.dataset?.k;
-  try { project = await api(`/api/admin/projects/${encodeURIComponent(id)}`); } catch { $("v-project").innerHTML = '<div class="empty">Booking not found. <a href="#projects">All bookings</a></div>'; return; }
+  let ws = null;
+  try { [project, ws] = await Promise.all([api(`/api/admin/projects/${encodeURIComponent(id)}`), api(`/api/admin/projects/${encodeURIComponent(id)}/website`).catch(() => null)]); } catch { $("v-project").innerHTML = '<div class="empty">Booking not found. <a href="#projects">All bookings</a></div>'; return; }
   const p = project, pid = esc(p.id);
   const sched = p.payments.reduce((t, x) => t + x.amount, 0);
   const first = p.events.find((e) => e.date)?.date;
@@ -324,11 +327,33 @@ async function renderProject(id, keepFocus) {
 
     <div class="card s5"><h3>Client requests</h3><ul class="list">${p.requests.map((r) => `<li><span>${esc(r.text)}<br><span class="muted">${esc(ago(r.created_at))}</span></span>${r.status === "open" ? `<button class="btn sm" data-reqdone="${esc(r.id)}">Mark done</button>` : '<span class="pill ok">Done</span>'}</li>`).join("") || '<li class="empty">No requests yet. Couples can send them from their portal.</li>'}</ul></div>
 
+    ${ws ? (() => { const r = ws.rsvp, link = siteLink(ws.slug), builder = builderUrl(ws.code), msg = `Hi ${firstName}! Your wedding website is included with your booking. Build it in a few minutes: pick a design, an opening, music, add your schedule and turn on RSVP.\n${builder}\nYour website code: ${ws.code}`; return `
+    <div class="card s12" id="websiteCard"><h3>Wedding website ${ws.published ? '<span class="pill ok">Live</span>' : '<span class="pill warn">Draft</span>'}</h3>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
+        <div><div class="note">Website code for the couple</div><div style="font-size:28px;font-weight:700;letter-spacing:.2em">${esc(ws.code)}</div>
+          <div class="row" style="margin-top:6px">${p.client_phone ? `<a class="btn sm primary" target="_blank" rel="noopener" href="${wa(p.client_phone, msg)}">Send code on WhatsApp</a>` : ""}<button class="btn sm" id="copyWsCode">Copy message</button><button class="btn sm" id="newWsCode" title="The old code stops working">New code</button></div>
+          <p class="note">The couple also sees this code in their client portal.</p></div>
+        <div><div class="note">Website</div><p style="margin:4px 0;overflow-wrap:anywhere">${ws.published ? `<a href="${esc(link)}" target="_blank" rel="noopener">${esc(link.replace(/^https?:\/\//, ""))}</a>` : "Not published yet"}</p>
+          <p class="note" style="margin:0">${esc([ws.data.partner1, ws.data.partner2].filter(Boolean).join(" & ") || "Names not added yet")} · ${esc(ws.data.theme)} design · ${esc(ws.data.opening)} opening${ws.data.rsvp.password_protected ? " · password protected" : ""}</p>
+          <div class="row" style="margin-top:8px"><a class="btn sm" href="${esc(builder)}" target="_blank" rel="noopener">Open builder</a><button class="btn sm" id="pubWs">${ws.published ? "Unpublish" : "Publish now"}</button></div></div>
+        <div><div class="note">RSVPs</div><div class="stat"><b>${r.guests} guests</b><span>${r.attending} coming · ${r.maybe} maybe · ${r.declined} can't come</span></div>
+          ${Object.keys(r.dietary).length ? `<p class="note" style="margin:4px 0">Food: ${Object.entries(r.dietary).map(([k, v]) => `${esc(k)} ${v}`).join(" · ")}</p>` : ""}
+          ${r.responses && !DEMO ? `<a class="btn sm" href="/api/admin/projects/${pid}/rsvps.csv">Download RSVPs (CSV)</a>` : ""}</div>
+      </div>
+      ${r.list.length ? `<details style="margin-top:10px"><summary>All ${r.list.length} replies</summary><ul class="list">${r.list.map((x) => `<li><span><b>${esc(x.name)}</b> ${x.phone ? `<span class="muted">${esc(x.phone)}</span>` : ""}<br><span class="muted">${x.attending === "yes" ? `Coming, ${x.guests}` : x.attending === "maybe" ? "Maybe" : "Can't come"}${x.dietary ? " · " + esc(x.dietary) : ""}${(x.answers || []).filter(Boolean).length ? " · " + esc(x.answers.filter(Boolean).join(" / ")) : ""}${x.blessing ? ` · “${esc(x.blessing)}”` : ""}</span></span><span class="muted">${esc(ago(x.created_at))}</span></li>`).join("")}</ul></details>` : ""}
+    </div>`; })() : ""}
+
     <div class="card s12"><h3>Moodboard ${p.pinterest_url ? `<a class="btn sm" href="${esc(p.pinterest_url)}" target="_blank" rel="noopener">Open Pinterest board</a>` : ""}</h3>
       <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px">${p.moodboard.map((m) => `<div class="card" style="padding:10px;background:var(--tint)"><span class="pill">${m.added_by === "client" ? "From the couple" : "From the studio"}</span>${m.url ? `<p style="margin:6px 0;overflow-wrap:anywhere"><a href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${esc(m.url.replace(/^https?:\/\/(www\.)?/, "").slice(0, 60))}</a></p>` : ""}${m.note ? `<p style="margin:6px 0">${esc(m.note)}</p>` : ""}<button class="btn sm" data-mdel="${esc(m.id)}">Remove</button></div>`).join("") || '<p class="note">Nothing yet. Couples add inspiration links and notes from their portal.</p>'}</div>
       <form class="row" id="moodForm" style="margin-top:10px"><input name="url" type="url" placeholder="Inspiration link" style="flex:1 1 220px" aria-label="Inspiration link"><input name="note" placeholder="Note for the couple or team" style="flex:2 1 260px" aria-label="Note"><button class="btn">Add</button></form></div>
   </div>`;
   if (focusKey) document.querySelector(`[data-k="${CSS.escape(focusKey)}"]`)?.focus();
+  if (ws) {
+    const msg = `Hi ${firstName}! Your wedding website is included with your booking. Build it in a few minutes: pick a design, an opening, music, add your schedule and turn on RSVP.\n${builderUrl(ws.code)}\nYour website code: ${ws.code}`;
+    $("copyWsCode").onclick = () => navigator.clipboard?.writeText(msg).then(() => toast("Message copied"), () => toast("Couldn't copy"));
+    $("newWsCode").onclick = async () => { if (Date.now() - (window._nc || 0) > 4000) { window._nc = Date.now(); toast("Tap New code again to replace it. The old code will stop working."); return; } await tryApi(`/api/admin/projects/${p.id}/website/code`, { method: "POST" }).catch(() => {}); renderProject(p.id); toast("New code made. The old one no longer works."); };
+    $("pubWs").onclick = async () => { await tryApi(`/api/admin/projects/${p.id}/website`, { method: "PATCH", body: { published: !ws.published } }).catch(() => {}); renderProject(p.id); };
+  }
   $("copyInvite").onclick = () => navigator.clipboard?.writeText(invite).then(() => toast("Invite copied"), () => toast("Couldn't copy"));
 }
 const v = $("v-project");
