@@ -2,6 +2,8 @@
 //   docs/index.html   website + chatbot (data inlined, scripted/Claude replies)
 //   docs/crm.html     studio CRM       } both answer their /api calls in the browser
 //   docs/portal.html  client portal    } via js/demo-api.js, with sample bookings
+//   docs/website.html wedding website builder (codes 112233 / 445566)
+//   docs/wedding.html a couple's public wedding site (?w=anjali-rahul)
 // Run: npm run build:demo
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from "node:fs";
 
@@ -26,9 +28,9 @@ writeFileSync("docs/index.html", page.replace(marker, `<script id="data" type="a
 // CRM + portal: same pages, plus the in-browser API.
 writeFileSync("docs/js/demo-data.js", `window.DEMO_SITE = ${JSON.stringify({ studio, portfolio }).replace(/</g, "\\u003c")};\n`);
 copyFileSync("public/js/demo-api.js", "docs/js/demo-api.js");
-for (const name of ["crm.html", "portal.html"]) {
+for (const name of ["crm.html", "portal.html", "website.html", "wedding.html"]) {
   const html = readFileSync(`public/${name}`, "utf8");
   if (!html.includes("</head>")) throw new Error(`no </head> in ${name}`);
   writeFileSync(`docs/${name}`, html.replace("</head>", '<script src="js/demo-data.js"></script>\n<script src="js/demo-api.js"></script>\n</head>'));
 }
-console.log("Wrote docs/index.html, docs/crm.html, docs/portal.html, docs/js/");
+console.log("Wrote docs/index.html, crm.html, portal.html, website.html, wedding.html, js/");

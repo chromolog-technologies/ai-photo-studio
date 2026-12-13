@@ -3,6 +3,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import * as crm from "./crm.js";
+import { ensureSite } from "./website.js";
 import { loadPortfolio, loadStudio } from "./kb.js";
 import { rateLimiter } from "./limits.js";
 import { notifyPhotographer } from "./notify.js";
@@ -151,7 +152,11 @@ export function registerCrmRoutes(app: FastifyInstance) {
   app.get("/api/portal/me", async (req, reply) => {
     const phone = phoneOf(req);
     if (!phone) return reply.code(401).send({ error: "Not logged in" });
-    return { projects: crm.projectsForPhone(phone).map((id) => crm.portalView(id)).filter(Boolean) };
+    return { projects: crm.projectsForPhone(phone).map((id) => {
+      const v = crm.portalView(id); if (!v) return null;
+      const w = ensureSite(id)!;
+      return { ...v, website: { code: w.code, slug: w.slug, published: w.published, rsvp: { responses: w.rsvp.responses, attending: w.rsvp.attending, guests: w.rsvp.guests, declined: w.rsvp.declined } } };
+    }).filter(Boolean) };
   });
 
   app.post<P>("/api/portal/projects/:id/contract/sign", async (req, reply) => {

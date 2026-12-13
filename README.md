@@ -3,7 +3,7 @@
 A complete website for a wedding photography studio with an AI assistant that answers enquiries on the
 website and WhatsApp, captures leads, and alerts the photographer. Plan and roadmap: `PLAN.md`.
 
-**Client demo:** https://chromolog-technologies.github.io/ai-photo-studio/ (website + chatbot, studio CRM at `crm.html`, client portal at `portal.html`; sample data stays in your browser)
+**Client demo:** https://chromolog-technologies.github.io/ai-photo-studio/ (website + chatbot, studio CRM at `crm.html`, client portal at `portal.html`, wedding website builder at `website.html` with code 112233, a sample couple's site at `wedding.html?w=anjali-rahul`; sample data stays in your browser)
 
 ## Features
 - **Studio website** (`public/index.html`): featured-wedding slideshow, about, services, recent weddings, wedding
@@ -27,6 +27,18 @@ website and WhatsApp, captures leads, and alerts the photographer. Plan and road
 - **Client portal** (`/portal.html`): couples log in with their WhatsApp number and a one-time code, then see a
   countdown, payments due, sign the agreement online, confirm or update event details, add to the moodboard,
   message their team on WhatsApp, follow album and film progress, join the WhatsApp group and send requests.
+- **Wedding website builder** (`/website.html`, `src/website.ts`): every booking gets a 6-digit website code. The couple
+  builds their own wedding site in 7 steps: names, date and venue (and their web address); colours and lettering; an
+  opening (temple doors, curtain, invitation card, flower shower or none); music (studio tracks or their own MP3);
+  story, hashtag and schedule (pre-filled from the booking); dress code, gifts (UPI, gift list) and FAQ; and RSVP
+  (password protection, attendance, guest count, blessings, food preference off/optional/required, up to 5 own
+  questions, reply-by date, WhatsApp). Live phone preview while they edit. Guests open `/w/<slug>`, RSVP (one reply
+  per phone number, editable), and blessings show on the site. The footer credits the studio with "Know someone just
+  engaged? Send them this", so every wedding site is also an ad. The studio sees code, status, RSVP totals, food counts,
+  every reply and a CSV export on the booking page; the couple sees it in their portal; the chatbot gives booked
+  couples their code and link on WhatsApp and tells new enquiries a website comes with every booking. Music tracks
+  live in `data/studio.json` → `website.music` (put licensed MP3s in `public/music/`; a track without a file plays a
+  soft built-in tune).
 - **Booked clients on WhatsApp**: the assistant recognises a booked couple's number and answers about their
   payments, events and album from the CRM (website chat never shows booking details). Payments due within 3 days
   trigger an alert to the studio and, with WhatsApp connected, a reminder to the couple.
@@ -44,6 +56,7 @@ npm run dev
 - Website: http://localhost:3000/
 - Studio CRM: http://localhost:3000/crm (any username + ADMIN_PASSWORD)
 - Client portal: http://localhost:3000/portal.html (set `OTP_DEBUG=1` locally to see the login code on screen)
+- Wedding website builder: http://localhost:3000/website.html (code is on each booking in the CRM)
 
 No API key yet? Set `MOCK_LLM=1` to try everything with canned replies.
 

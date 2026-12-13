@@ -763,6 +763,7 @@ function scripted(text) {
   }
   if (/church|christian/.test(t)) return "Here's a church wedding Sara and Faiz captured in Kochi. [[album:maria-joel]] Would you like to see a temple or nikah wedding too?";
   if (/temple|hindu/.test(t)) return "Here's a sunrise temple wedding by Arjun and Neha. [[album:anjali-rahul]]";
+  if (/web ?site|e-?invite|invitation|rsvp/.test(t)) return S.faqs.find((f) => /website/i.test(f.q))?.a + (DEMO ? " You can see a sample couple's site here: wedding.html?w=anjali-rahul" : "");
   if (/nikah|muslim/.test(t)) return "Here's a nikah and mehendi night by Arjun and Faiz. [[album:ayesha-imran]]";
   if (/pre.?wedding|save the date|prewed/.test(t)) return `A pre-wedding shoot is ${money(35000)} as an add-on, and it's already included in Platinum. Here's one from Munnar: [[album:diya-karthik-prewed]]`;
   if (/work|portfolio|album|photos|see|show/.test(t)) return "Here are a few favourites from the team: [[album:anjali-rahul]] [[album:maria-joel]] [[album:diya-karthik-prewed]] You can browse everything under Our work.";

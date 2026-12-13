@@ -62,7 +62,25 @@
         payments: [pay("Advance to confirm the date (30%)", 43500, addDays(t, -6)), pay("Before the first event (50%)", 72500, addDays(t, 18)), pay("On delivery (20%)", 29000, addDays(t, 86))],
         deliverables: (crmCfg.deliverables?.gold || ["Online gallery"]).map((n) => del(n, "pending", addDays(t, 26 + (/sneak/i.test(n) ? 3 : /gallery/i.test(n) ? 28 : 70)))) }),
     ];
-    return { projects, leadExtra: { s1: { status: "booked" } }, otp: {} };
+    const st = { projects, leadExtra: { s1: { status: "booked" } }, otp: {}, websites: {}, rsvps: [] };
+    // Sample wedding website for Anjali & Rahul (live, with some RSVPs) and a draft for Nikhil & Divya.
+    const ar = ensureSite(st, projects[0]);
+    Object.assign(ar.data, { theme: "marigold", font: "script", opening: "doors", city: "Thrissur", hashtag: "#AnjaliWedsRahul",
+      story: "We met at a college fest in Thrissur and argued about music all evening. Seven years, two cities and one very patient set of parents later, we're getting married at Guruvayur.",
+      music: { track: "nadaswaram", custom_url: "", start: 0, plays: "opening_and_site" }, dress_code: "Traditional wear. Kasavu and pastels for the wedding, anything festive for the reception.",
+      gifts: { message: "Your blessings are the best gift. If you'd still like to give something, a contribution to our first home would mean a lot.", upi: "anjalirahul@upi", registry_url: "" },
+      faqs: [{ q: "Is there parking at the temple?", a: "Parking is limited. Please use the Sreevalsam Auditorium lot; a shuttle runs every 15 minutes from 5:30 AM." }, { q: "Where can out-of-town guests stay?", a: "We've blocked rooms at Hotel Elite, Guruvayur. Mention our names at the desk." }] });
+    ar.data.schedule[0].time = "06:30"; ar.data.schedule[1].time = "18:00";
+    Object.assign(ar.data.rsvp, { deadline: addDays(t, 30), questions: ["Will you need a room?"] });
+    ar.published = true; ar.slug = "anjali-rahul"; ar.code = "112233";
+    const R = (name, phone, attending, guests, dietary, blessing, ago) => st.rsvps.push({ id: uid(), project_id: projects[0].id, name, phone, attending, guests, dietary, blessing, answers: [], created_at: daysAgo(ago) });
+    R("Meera Krishnan", "+91 98765 43210", "yes", 3, "Vegetarian", "So happy for you both! Can't wait to dance at the reception.", 3);
+    R("Thomas Varghese", "+91 94470 11122", "yes", 2, "Non-vegetarian", "", 2);
+    R("Lakshmi Aunty", "", "yes", 4, "Vegetarian", "Blessings to the lovely couple. May you always be this happy.", 1.5);
+    R("Arun", "+91 90000 22211", "maybe", 1, "", "", 1);
+    R("Sneha & Vivek", "+91 99999 12345", "no", 0, "", "Sorry we'll miss it. Sending all our love from Dubai!", 0.4);
+    ensureSite(st, projects[1]).code = "445566";
+    return st;
   }
   function contractFor(client, pkgName, total) {
     return String(crmCfg.contract_template || "Agreement between {studio} and {client} for the {package} package, total {total}.")
@@ -70,7 +88,7 @@
   }
 
   let S = ls.get(KEY, null);
-  if (!S || !Array.isArray(S.projects)) { S = seedState(); ls.set(KEY, S); }
+  if (!S || !Array.isArray(S.projects) || !S.websites) { S = seedState(); ls.set(KEY, S); }
   const save = () => ls.set(KEY, S);
   const proj = (id) => S.projects.find((p) => p.id === id);
   const touch = (p) => { p.updated_at = now(); };
@@ -181,6 +199,43 @@
       whatsapp_group_url: p.whatsapp_group_url, studio: { name: studio.name, phone: studio.phone, whatsapp: studio.whatsapp, email: studio.email } };
   }
 
+  // ------------------------------------------------------------ wedding websites
+  function ensureSite(st, p) {
+    if (st.websites[p.id]) return st.websites[p.id];
+    const [a, b] = String(p.client_name).split(/\s*&\s*|\s+and\s+/i);
+    const main = p.events.find((e) => /wedding|muhurtham|nikah|church|ceremony/i.test(e.name) && e.date) || p.events.find((e) => e.date) || p.events[0] || {};
+    const slugBase = [a, b].filter(Boolean).join(" and ").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "our-wedding";
+    let slug = slugBase, n = 1; while (Object.values(st.websites).some((w) => w.slug === slug)) slug = `${slugBase}-${++n}`;
+    let code; do { code = String(100000 + Math.floor(Math.random() * 900000)); } while (Object.values(st.websites).some((w) => w.code === code));
+    return (st.websites[p.id] = { project_id: p.id, code, slug, published: false, password: null, updated_at: now(), data: {
+      partner1: (a || "").trim(), partner2: (b || "").trim(), date: main.date || "", venue: main.venue || "", city: "", theme: "kasavu", font: "script", opening: "doors",
+      music: { track: "none", custom_url: "", start: 0, plays: "opening_and_site" }, story: "", hashtag: "",
+      schedule: p.events.map((e) => ({ name: e.name, date: e.date || "", time: e.start_time || "", venue: e.venue || "", map_url: "" })),
+      gifts: { message: "", upi: "", registry_url: "" }, faqs: [], dress_code: "",
+      rsvp: { enabled: true, deadline: "", whatsapp: p.client_phone || "", password_protected: false, attendance: true, guest_count: true, blessing: true, dietary: "optional", questions: [] } } });
+  }
+  const siteFor = (pid) => { S.websites ||= {}; S.rsvps ||= []; const p = proj(pid); if (!p) return null; const w = ensureSite(S, p); save(); return w; };
+  function rsvpSummary(pid) {
+    const list = (S.rsvps || []).filter((r) => r.project_id === pid).sort((a, b) => b.created_at.localeCompare(a.created_at));
+    const yes = list.filter((r) => r.attending === "yes"), dietary = {};
+    yes.forEach((r) => { if (r.dietary) dietary[r.dietary] = (dietary[r.dietary] || 0) + r.guests; });
+    return { responses: list.length, attending: yes.length, guests: yes.reduce((t, r) => t + r.guests, 0), declined: list.filter((r) => r.attending === "no").length, maybe: list.filter((r) => r.attending === "maybe").length, dietary, list };
+  }
+  const studioSite = (w) => ({ code: w.code, slug: w.slug, published: w.published, updated_at: w.updated_at, has_password: !!w.password, data: w.data, rsvp: rsvpSummary(w.project_id) });
+  const musicList = () => (studioJson.website?.music || []);
+  const builderView = (w) => ({ slug: w.slug, published: w.published, has_password: !!w.password, data: w.data, rsvp: rsvpSummary(w.project_id), options: { music: musicList(), studio: studio.name } });
+  const byCode = (code) => { S.websites ||= {}; const w = Object.values(S.websites).find((x) => x.code === String(code || "").trim()); if (!w || proj(w.project_id)?.status === "cancelled") throw new E(401, "That code didn't work. Ask your photographer for your 6-digit website code."); return w; };
+  function publicSite(slug, password) {
+    S.websites ||= {}; const w = Object.values(S.websites).find((x) => x.slug === slug);
+    if (!w || !w.published || proj(w.project_id)?.status === "cancelled") throw new E(404, "This wedding website isn't available.");
+    const d = w.data, locked = d.rsvp.password_protected && w.password && password !== w.password;
+    const base = { slug: w.slug, partner1: d.partner1, partner2: d.partner2, theme: d.theme, font: d.font, opening: d.opening, studio: { name: studio.name, whatsapp: studio.whatsapp } };
+    if (locked) { if (password) throw new E(401, "That password didn't work. It's on your invitation."); return { ...base, locked: true, blessings: [] }; }
+    const url = d.music.track === "custom" ? d.music.custom_url : musicList().find((m) => m.id === d.music.track)?.url || "";
+    const blessings = (S.rsvps || []).filter((r) => r.project_id === w.project_id && r.blessing).sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 30).map((r) => ({ name: r.name.split(/\s+/)[0], text: r.blessing }));
+    return { ...base, locked: false, ...d, music: { ...d.music, url, custom_url: undefined }, blessings, _w: w };
+  }
+
   // ------------------------------------------------------------ router
   class E extends Error { constructor(status, msg) { super(msg); this.status = status; } }
   const need = (p) => { if (!p) throw new E(404, "Not found"); return p; };
@@ -211,6 +266,35 @@
     ["DELETE", /^\/api\/admin\/projects\/([^/]+)\/(events|payments|deliverables|moodboard)\/([^/]+)$/, (m) => { const p = need(proj(m[1])); p[m[2]] = p[m[2]].filter((x) => x.id !== m[3]); touch(p); save(); return { ok: true }; }],
     ["POST", /^\/api\/admin\/projects\/([^/]+)\/moodboard$/, (m, b) => { const p = need(proj(m[1])); if (!okUrl(b.url)) throw new E(400, "Links must start with https://"); const id = uid(); p.moodboard.push({ id, kind: b.kind, url: b.url || null, note: b.note || null, added_by: "studio", created_at: now() }); touch(p); save(); return { id }; }],
     ["PATCH", /^\/api\/admin\/projects\/([^/]+)\/requests\/([^/]+)$/, (m, b) => { const p = need(proj(m[1])); const r = p.requests.find((x) => x.id === m[2]); if (r) r.status = b.status; touch(p); save(); return { ok: true }; }],
+    ["GET", /^\/api\/admin\/projects\/([^/]+)\/website$/, (m) => studioSite(need(siteFor(m[1])))],
+    ["PATCH", /^\/api\/admin\/projects\/([^/]+)\/website$/, (m, b) => { const w = need(siteFor(m[1])); w.published = !!b.published; save(); return studioSite(w); }],
+    ["POST", /^\/api\/admin\/projects\/([^/]+)\/website\/code$/, (m) => { const w = need(siteFor(m[1])); let c; do { c = String(100000 + Math.floor(Math.random() * 900000)); } while (Object.values(S.websites).some((x) => x.code === c)); w.code = c; save(); return studioSite(w); }],
+    ["GET", /^\/api\/builder$/, (m, b, q, method, h) => builderView(byCode(h["x-website-code"]))],
+    ["PUT", /^\/api\/builder$/, (m, b, q, method, h) => {
+      const w = byCode(h["x-website-code"]); const d = b.data;
+      if (!d || !d.rsvp) throw new E(400, "Invalid input");
+      if (b.slug !== undefined) { const want = String(b.slug).toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 40); if (want.length < 3) throw new E(400, "Use at least 3 letters for your web address"); if (Object.values(S.websites).some((x) => x.slug === want && x !== w)) throw new E(400, "That web address is taken. Try another."); w.slug = want; }
+      if (b.password !== undefined) { if (b.password && b.password.length < 4) throw new E(400, "Use at least 4 characters for the guest password"); w.password = b.password || null; }
+      if (d.rsvp.password_protected && !w.password) throw new E(400, "Set a password for guests, or turn password protection off.");
+      for (const u of [d.music.custom_url, d.gifts.registry_url, ...d.schedule.map((e) => e.map_url)]) if (!okUrl(u)) throw new E(400, "Links must start with https://");
+      w.data = d; if (b.publish !== undefined) w.published = !!b.publish; w.updated_at = now(); save(); return builderView(w);
+    }],
+    ["POST", /^\/api\/wedding\/([^/]+)\/rsvp$/, (m, b) => {
+      if (b.website) throw new E(400, "Invalid input");
+      const v = publicSite(decodeURIComponent(m[1]), b.password); if (v.locked) throw new E(400, "Please enter the password from your invitation.");
+      const r = v.rsvp, name = String(b.name || "").trim();
+      if (name.length < 2) throw new E(400, "Please add your name.");
+      if (!r.enabled) throw new E(400, "RSVPs are closed for this wedding.");
+      if (r.deadline && today() > r.deadline) throw new E(400, "RSVPs closed on " + r.deadline + ". Please message the couple directly.");
+      if (r.dietary === "required" && b.attending !== "no" && !b.dietary) throw new E(400, "Please choose a food preference.");
+      const pid = v._w.project_id, key = phoneKey(b.phone);
+      const prev = key.length === 10 ? S.rsvps.find((x) => x.project_id === pid && phoneKey(x.phone) === key) : null;
+      const row = { name, phone: b.phone || "", attending: r.attendance ? b.attending || "yes" : "yes", guests: b.attending === "no" ? 0 : r.guest_count ? Math.max(1, Math.min(30, Number(b.guests) || 1)) : 1,
+        dietary: r.dietary === "off" ? "" : b.dietary || "", blessing: r.blessing ? String(b.blessing || "").slice(0, 1000) : "", answers: (b.answers || []).slice(0, r.questions.length), created_at: now() };
+      if (prev) Object.assign(prev, row); else S.rsvps.push({ id: uid(), project_id: pid, ...row });
+      save(); return { ok: true, updated: !!prev };
+    }],
+    ["POST", /^\/api\/wedding\/([^/]+)$/, (m, b) => { const { _w, ...v } = publicSite(decodeURIComponent(m[1]), b.password); return v; }],
     ["GET", /^\/api\/admin\/calendar$/, (m, b, q) => calendar(q.get("from") || today(), q.get("to") || "9999-12-31")],
 
     ["POST", /^\/api\/portal\/otp\/request$/, (m, b) => {
@@ -227,7 +311,7 @@
       delete S.otp[k]; save(); ls.set(SESSION, k); return { ok: true };
     }],
     ["POST", /^\/api\/portal\/logout$/, () => { localStorage.removeItem(SESSION); return { ok: true }; }],
-    ["GET", /^\/api\/portal\/me$/, () => { const ph = session(); if (!ph) throw new E(401, "Not logged in"); return { projects: projectsForPhone(ph).map(portalView) }; }],
+    ["GET", /^\/api\/portal\/me$/, () => { const ph = session(); if (!ph) throw new E(401, "Not logged in"); return { projects: projectsForPhone(ph).map((id) => { const w = siteFor(id), r = rsvpSummary(id); return { ...portalView(id), website: { code: w.code, slug: w.slug, published: w.published, rsvp: { responses: r.responses, attending: r.attending, guests: r.guests, declined: r.declined } } }; }) }; }],
     ["*", /^\/api\/portal\/projects\/([^/]+)\/(.*)$/, (m, b, q, method) => {
       const ph = session(); if (!ph) throw new E(401, "Please log in again");
       if (!projectsForPhone(ph).includes(m[1])) throw new E(404, "Not found");
@@ -255,11 +339,12 @@
     for (const [m, re, fn] of routes) {
       const match = path.match(re);
       if (match && (m === method || m === "*")) {
-        try { return reply(200, fn(match, body, url.searchParams, method)); }
+        const h = {}; new Headers(init.headers || {}).forEach((v, k) => { h[k] = v; });
+        try { return reply(200, fn(match, body, url.searchParams, method, h)); }
         catch (e) { return reply(e.status || 500, { error: e.message || "Something went wrong" }); }
       }
     }
     return reply(404, { error: "Not available in the demo" });
   };
-  window.DEMO_API = { reset() { localStorage.removeItem(KEY); localStorage.removeItem(SESSION); S = seedState(); save(); } };
+  window.DEMO_API = { websiteCodes: () => { S.websites ||= {}; S.projects.slice(0, 2).forEach((p) => siteFor(p.id)); return S.projects.slice(0, 2).map((p) => S.websites[p.id].code); }, reset() { localStorage.removeItem(KEY); localStorage.removeItem(SESSION); S = seedState(); save(); } };
 })();

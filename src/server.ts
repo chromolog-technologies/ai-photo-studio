@@ -10,6 +10,7 @@ import { publicSite } from "./kb.js";
 import { notifyPhotographer } from "./notify.js";
 import { rateLimiter } from "./limits.js";
 import { registerCrmRoutes, startPaymentReminders } from "./crm-routes.js";
+import { registerWebsiteRoutes } from "./website-routes.js";
 import { markRead, parseWebhook, sendText, validSignature, whatsappEnabled } from "./whatsapp.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -162,10 +163,11 @@ app.patch<{ Params: { id: string } }>("/api/admin/leads/:id", async (req, reply)
 });
 
 registerCrmRoutes(app);
+registerWebsiteRoutes(app);
 startPaymentReminders(app.log);
 app.get("/portal", (_req, reply) => reply.redirect("/portal.html"));
 
 const port = Number(process.env.PORT ?? 3000);
 app.listen({ port, host: "0.0.0.0" }).then(() => {
-  console.log(`\n  Website:    http://localhost:${port}/\n  Studio CRM: http://localhost:${port}/crm\n  Client portal: http://localhost:${port}/portal.html\n  WhatsApp:   ${whatsappEnabled() ? "enabled" : "off (set WHATSAPP_* in .env)"}\n`);
+  console.log(`\n  Website:    http://localhost:${port}/\n  Studio CRM: http://localhost:${port}/crm\n  Client portal: http://localhost:${port}/portal.html\n  Wedding website builder: http://localhost:${port}/website.html\n  WhatsApp:   ${whatsappEnabled() ? "enabled" : "off (set WHATSAPP_* in .env)"}\n`);
 });

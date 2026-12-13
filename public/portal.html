@@ -188,7 +188,7 @@ function render() {
   $("heroName").textContent = p.title;
   $("heroSub").textContent = next ? `${next.name} · ${fmtDate(next.date)}${next.venue ? " · " + next.venue : ""}` : dated.length ? "Thank you for celebrating with us. Your memories are being crafted." : "Your event dates will appear here once confirmed.";
   $("count").innerHTML = days !== null ? (days === 0 ? `<div><b>Today!</b><span>${esc(next.name)}</span></div>` : `<div><b>${days}</b><span>day${days === 1 ? "" : "s"} to go</span></div>`) + `<div><b>${p.events.length}</b><span>event${p.events.length === 1 ? "" : "s"}</span></div><div><b>${p.team.length}</b><span>team members</span></div>` : `<div><b>${p.deliverables.filter((d) => d.status === "delivered").length}/${p.deliverables.length}</b><span>delivered</span></div>`;
-  const secs = [["overview", "Overview"], ["payments", "Payments"], ["agreement", "Agreement"], ["schedule", "Schedule"], ["moodboard", "Moodboard"], ["team", "Your team"], ["deliverables", "Album & films"], ["help", "Ask us"]];
+  const secs = [["overview", "Overview"], ["website", "Wedding website"], ["payments", "Payments"], ["agreement", "Agreement"], ["schedule", "Schedule"], ["moodboard", "Moodboard"], ["team", "Your team"], ["deliverables", "Album & films"], ["help", "Ask us"]];
   $("jump").innerHTML = secs.map(([id, t]) => `<a href="#${id}" data-j="${id}">${t}</a>`).join("");
   const pct = p.total_amount ? Math.min(100, Math.round((p.paid / p.total_amount) * 100)) : 0;
   const nd = p.next_due, late = nd && nd.due_date && nd.due_date < today();
@@ -201,6 +201,14 @@ function render() {
     <div class="card"><div class="k">Agreement</div>${p.contract.signed_at ? `<div class="big" style="color:var(--good)">Signed</div><p class="note" style="margin:4px 0 0">by ${esc(p.contract.signed_name)}</p>` : `<div class="big">Waiting for you</div><a class="btn gold sm" href="#agreement" style="margin-top:8px">Read &amp; sign</a>`}</div>
     <div class="card"><div class="k">Stay in touch</div>${p.whatsapp_group_url ? `<p style="margin:4px 0 10px">Your WhatsApp group with the team.</p><a class="btn wa" href="${esc(p.whatsapp_group_url)}" target="_blank" rel="noopener">Join WhatsApp group</a>` : `<p style="margin:4px 0 10px">Message the studio any time.</p>`}${st.whatsapp ? `<a class="btn sm" style="margin-top:8px" href="https://wa.me/${digits(st.whatsapp)}" target="_blank" rel="noopener">WhatsApp ${esc(st.name)}</a>` : ""}</div>
   </div>
+
+  ${p.website ? (() => { const w = p.website, link = DEMO ? new URL("wedding.html?w=" + encodeURIComponent(w.slug), location.href).href : location.origin + "/w/" + w.slug, builder = new URL("website.html#code=" + w.code, location.href).href; return `
+  <section class="sec" id="website"><h2>Your wedding website</h2><p class="note">Included with your booking. Pick a design, an opening and music, add your schedule, and collect RSVPs from guests.</p>
+    <div class="cards" style="margin-top:0">
+      <div class="card"><div class="k">${w.published ? "Live" : "Not published yet"}</div>${w.published ? `<p style="margin:4px 0 10px;overflow-wrap:anywhere"><a href="${esc(link)}" target="_blank" rel="noopener">${esc(link.replace(/^https?:\/\//, ""))}</a></p><a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("You're invited to our wedding! " + link)}">Share on WhatsApp</a>` : `<p style="margin:4px 0 10px">Build it in about 10 minutes, then share the link with family and friends.</p>`}
+        <a class="btn gold" style="margin-top:8px" href="${esc(builder)}" target="_blank" rel="noopener">${w.published ? "Edit website" : "Build our website"}</a><p class="note" style="margin:8px 0 0">Website code: <b style="letter-spacing:.15em">${esc(w.code)}</b></p></div>
+      <div class="card"><div class="k">RSVPs</div><div class="big">${w.rsvp.guests} <span class="note" style="font-size:15px;font-weight:500">guests coming</span></div><p style="margin:4px 0 0" class="note">${w.rsvp.attending} replies yes · ${w.rsvp.declined} can't come · ${w.rsvp.responses} replies in all</p></div>
+    </div></section>`; })() : ""}
 
   <section class="sec" id="payments"><h2>Payments</h2><p class="note">Your schedule as agreed. The studio marks each payment once it's received.</p>
     <div class="rows">${p.payments.map((x) => { const l = !x.paid_at && x.due_date && x.due_date < today(); return `<div class="prow"><span><b>${esc(x.label)}</b><br><span class="note">${x.paid_at ? "Paid on " + fmtDate(x.paid_at) : x.due_date ? "Due by " + fmtDate(x.due_date) : "Due date to be confirmed"}</span></span><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>${inr(x.amount)}</b>${x.paid_at ? '<span class="pill ok">Paid</span>' : l ? '<span class="pill hot">Overdue</span>' : '<span class="pill warn">Upcoming</span>'}${x.paid_at ? "" : `<button class="btn sm" data-paidmsg="${esc(x.id)}">I've paid this</button>`}</span></div>`; }).join("")}</div>
@@ -260,7 +268,7 @@ let io;
 function spy() {
   io?.disconnect();
   io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) document.querySelectorAll("#jump a").forEach((a) => a.classList.toggle("on", a.dataset.j === en.target.id)); }), { rootMargin: "-40% 0px -55% 0px" });
-  ["overview", "payments", "agreement", "schedule", "moodboard", "team", "deliverables", "help"].forEach((id) => $(id) && io.observe($(id)));
+  ["overview", "website", "payments", "agreement", "schedule", "moodboard", "team", "deliverables", "help"].forEach((id) => $(id) && io.observe($(id)));
 }
 
 if (DEMO) { $("demoBar").hidden = false; $("resetDemo").onclick = () => { window.DEMO_API.reset(); location.reload(); }; }

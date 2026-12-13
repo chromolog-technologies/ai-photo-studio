@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build your wedding website</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@500;600&family=Cinzel:wght@500&family=Josefin+Sans:wght@400;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120d0b;--panel:#1b1512;--card:#231c18;--ink:#f4ece4;--soft:#b5a89c;--line:#3a2f28;--gold:#f2c14e;--hot:#ff7a6b;--good:#6fcf97}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Manrope,system-ui,sans-serif}
+h1,h2,h3{margin:0;font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+a{color:var(--gold)}
+[hidden]{display:none!important}
+.demo{background:#2b0d18;color:#f6e7c8;font-size:13px;padding:8px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.demo b{color:var(--gold)}.demo a,.demo button{color:#fff;background:#ffffff1f;border:0;border-radius:6px;padding:4px 10px;text-decoration:none;cursor:pointer;font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;text-decoration:none;color:var(--ink)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#1b1206}.btn.sm{min-height:32px;padding:4px 12px;font-size:13px}
+.btn.wa{background:#1f8f4e;border-color:#1f8f4e;color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+input,textarea,select{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 13px;font-size:16px}
+textarea{min-height:110px}
+label{display:block;font-size:13px;font-weight:700;color:var(--soft);margin:14px 0 6px;letter-spacing:.02em}
+.note{color:var(--soft);font-size:13px}
+.err{color:var(--hot);font-size:14px;font-weight:600;min-height:1.3em}
+/* code screen */
+.gate{min-height:calc(100vh - 36px);display:grid;place-items:center;padding:24px}
+.gate .box{max-width:400px;width:100%;text-align:center}
+.gate .brand{font:600 15px Manrope;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.gate h1{font:400 54px/1.05 "Great Vibes",cursive;margin:14px 0 10px;color:#fff}
+.code{font-size:30px;text-align:center;letter-spacing:.4em;font-weight:700;padding:14px}
+/* builder */
+.app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);min-height:calc(100vh - 36px)}
+.side{padding:20px clamp(16px,3vw,36px) 120px;max-width:720px;width:100%;margin:0 auto}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.top .who{font-weight:700;margin-right:auto}.top .who small{display:block;color:var(--soft);font-weight:500}
+.prog{display:flex;gap:4px;margin:4px 0 18px}.prog button{flex:1;height:6px;border-radius:4px;border:0;background:var(--line);cursor:pointer;padding:0}.prog button.on{background:var(--gold)}
+.stepk{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1b1206;border-radius:999px;padding:5px 14px 5px 5px;font-weight:700}
+.stepk b{background:var(--gold);border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:13px}
+.side h2{font-size:24px;margin:14px 0 2px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;margin-top:8px}
+.tile{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px;cursor:pointer;text-align:left;position:relative}
+.tile[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 3px #f2c14e33}
+.tile[aria-pressed=true]::after{content:"✓";position:absolute;top:6px;right:8px;background:var(--gold);color:#1b1206;border-radius:50%;width:20px;height:20px;display:grid;place-items:center;font-size:12px;font-weight:800}
+.tile small{display:block;color:var(--soft);font-size:12px}
+.sw{height:62px;border-radius:10px;margin-bottom:8px;display:grid;place-items:center;font:400 22px "Great Vibes",cursive}
+.fontname{font-size:26px;line-height:1.2;margin:4px 0}
+.op{height:70px;border-radius:10px;margin-bottom:8px;background:#0003;display:grid;place-items:center;font-size:28px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.list{display:grid;gap:10px;margin-top:8px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.item .grid2 label{margin-top:8px}
+.x{border:0;background:none;color:var(--soft);cursor:pointer;font-size:20px;line-height:1;padding:4px 8px}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:8px}
+.tog b{display:block}.tog span{font-size:13px;color:var(--soft)}
+.sw2{position:relative;width:48px;height:28px;flex:none}.sw2 input{opacity:0;position:absolute;inset:0;margin:0;cursor:pointer;z-index:1}
+.sw2 i{position:absolute;inset:0;border-radius:20px;background:var(--line);transition:.2s}.sw2 i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.sw2 input:checked+i{background:var(--gold)}.sw2 input:checked+i::after{left:23px}
+.sw2 input:focus-visible+i{outline:3px solid var(--gold);outline-offset:2px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px;cursor:pointer;font-weight:600}.seg button[aria-pressed=true]{background:var(--gold);color:#1b1206;border-color:var(--gold)}
+.foot{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:26px 0 14px;display:flex;gap:10px;align-items:center}
+.foot .saved{margin-right:auto;color:var(--soft);font-size:13px}
+.prev{position:sticky;top:0;height:100vh;padding:20px;display:grid;place-items:center;background:radial-gradient(circle at 50% 20%,#2a1f19,#120d0b)}
+.phone{width:min(100%,370px);height:min(760px,calc(100vh - 80px));border-radius:42px;border:10px solid #000;box-shadow:0 30px 80px #000a,0 0 0 2px #3a2f28;overflow:hidden;background:#000;position:relative}
+.phone iframe{width:100%;height:100%;border:0;background:#fff}
+.prevbar{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.live{background:var(--card);border:1px solid var(--gold);border-radius:16px;padding:16px;margin-top:14px}
+.live input{font-size:14px}
+.stat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.stat div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:22px}.stat span{font-size:12px;color:var(--soft)}
+.resp{max-height:280px;overflow:auto;margin-top:10px}.resp div{border-bottom:1px solid var(--line);padding:8px 0;font-size:14px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#fff;color:#1b1206;padding:10px 18px;border-radius:12px;font-weight:600;z-index:99;box-shadow:0 6px 24px #0008}
+.mprev{display:none}
+@media(max-width:900px){.app{grid-template-columns:1fr}.prev{display:none;position:fixed;inset:0;z-index:30;height:auto}.prev.show{display:grid}.mprev{display:inline-flex}}
+</style>
+</head>
+<body>
+<div class="demo" id="demoBar" hidden><span><b>Chromolog demo</b> · the couple's wedding website builder (sample data, stays in this browser). Demo code: <b id="demoCodes">…</b></span><a href="portal.html">Client portal</a><a href="crm.html">Studio CRM</a></div>
+
+<div class="gate" id="gate">
+  <form class="box" id="codeForm">
+    <div class="brand" id="studioName">Your studio</div>
+    <h1>Let's build your wedding website</h1>
+    <p class="note" style="font-size:15px">Enter the 6-digit website code from your photographer. You'll find it in your client portal too.</p>
+    <label for="code" style="text-align:left">Website code</label>
+    <input id="code" class="code" inputmode="numeric" maxlength="6" pattern="\d{6}" autocomplete="one-time-code" required>
+    <p class="err" id="codeErr" role="alert"></p>
+    <button class="btn gold" style="width:100%">Continue →</button>
+  </form>
+</div>
+
+<div class="app" id="app" hidden>
+  <div class="side">
+    <div class="top"><div class="who" id="who"></div><button class="btn sm mprev" id="openPrev" type="button">Preview</button><a class="btn sm" id="viewLive" target="_blank" rel="noopener" hidden>View live site</a></div>
+    <div class="prog" id="prog"></div>
+    <div id="step"></div>
+    <div class="foot"><span class="saved" id="saved"></span><button class="btn" id="back" type="button">← Back</button><button class="btn gold" id="next" type="button">Next →</button></div>
+  </div>
+  <aside class="prev" id="prev" aria-label="Live preview">
+    <div><div class="phone"><iframe id="frame" title="Preview of your wedding website"></iframe></div>
+    <div class="prevbar"><button class="btn sm" id="replay" type="button">↻ Replay opening</button><button class="btn sm" id="closePrev" type="button" hidden>Close preview</button></div></div>
+  </aside>
+</div>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const DEMO = !!window.DEMO_API;
+const STEPS = [
+  ["names", "Names, date & venue"], ["design", "Pick a design"], ["opening", "Choose an opening"], ["music", "Add music"],
+  ["story", "Story & schedule"], ["details", "Dress code, gifts & FAQ"], ["rsvp", "Turn on RSVP"],
+];
+const THEMES = [["kasavu", "Kasavu", "Ivory & gold", "#fbf6ea", "#b8892b"], ["marigold", "Marigold", "Maroon & marigold", "#3b0d14", "#f5a524"], ["lotus", "Lotus", "Blush & rose", "#fdf1f1", "#c2577a"], ["monsoon", "Monsoon", "Sage & cream", "#eef3ee", "#3f7d5c"], ["midnight", "Midnight", "Navy & champagne", "#0f1730", "#d8b86a"]];
+const FONTS = [["script", "Flowing script", '"Great Vibes",cursive'], ["classic", "Classic serif", '"Cormorant Garamond",serif'], ["engraved", "Engraved capitals", "Cinzel,serif"], ["modern", "Modern & airy", '"Josefin Sans",sans-serif']];
+const OPENINGS = [["doors", "Temple doors", "Carved doors swing open", "🚪"], ["curtain", "Stage curtain", "Silk curtains part", "🎭"], ["envelope", "Invitation card", "An envelope opens", "💌"], ["petals", "Flower shower", "Petals fall as it opens", "🌸"], ["none", "No opening", "Straight to the site", "✨"]];
+let code = "", B = null, d = null, step = 0, pw = undefined, slugEdit = undefined, dirty = false, frameReady = false, playing = false;
+
+async function api(method, body) {
+  const r = await fetch("/api/builder", { method, headers: { "content-type": "application/json", "x-website-code": code }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "Something went wrong. Please try again.");
+  return j;
+}
+const toast = (m) => { const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.append(t); setTimeout(() => t.remove(), 2600); };
+const siteUrl = () => DEMO ? new URL(`wedding.html?w=${encodeURIComponent(B.slug)}`, location.href).href : `${location.origin}/w/${B.slug}`;
+
+/* ---------- login with the website code ---------- */
+$("codeForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); $("codeErr").textContent = ""; code = $("code").value.trim();
+  try { B = await api("GET"); start(); } catch (err) { $("codeErr").textContent = err.message; }
+});
+function start() {
+  d = B.data; $("gate").hidden = true; $("app").hidden = false;
+  history.replaceState(null, "", location.pathname + location.search);
+  try { sessionStorage.setItem("wedsite_code", code); } catch {}
+  $("frame").src = (DEMO ? "wedding.html" : "/wedding.html") + "#preview";
+  draw();
+}
+window.addEventListener("message", (e) => { if (e.origin === location.origin && e.data?.type === "wedding-preview-ready") { frameReady = true; push(true); } });
+
+/* ---------- preview ---------- */
+function previewSite() {
+  const track = B.options.music.find((m) => m.id === d.music.track);
+  return { ...d, locked: false, slug: B.slug, studio: { name: B.options.studio }, blessings: B.rsvp.list.filter((r) => r.blessing).slice(0, 6).map((r) => ({ name: String(r.name).split(/\s+/)[0], text: r.blessing })),
+    music: { ...d.music, url: d.music.track === "custom" ? d.music.custom_url : track?.url || "" } };
+}
+let pushT;
+function push(replay, extra = {}) {
+  if (!frameReady) return;
+  clearTimeout(pushT);
+  pushT = setTimeout(() => $("frame").contentWindow.postMessage({ type: "wedding-preview", site: previewSite(), replay, ...extra }, location.origin), replay ? 0 : 150);
+}
+$("replay").onclick = () => push(true);
+$("openPrev").onclick = () => { $("prev").classList.add("show"); $("closePrev").hidden = false; push(true); };
+$("closePrev").onclick = () => { $("prev").classList.remove("show"); $("closePrev").hidden = true; };
+
+/* ---------- steps ---------- */
+const f = (label, key, val, attrs = "") => `<div><label for="f_${key}">${label}</label><input id="f_${key}" data-f="${key}" value="${esc(val)}" ${attrs}></div>`;
+const tog = (key, title, sub, on) => `<div class="tog"><span><b>${title}</b>${sub}</span><span class="sw2"><input type="checkbox" data-f="${key}" ${on ? "checked" : ""} aria-label="${esc(title)}"><i></i></span></div>`;
+const STEP = {
+  names: () => `<div class="grid2">${f("Partner one", "partner1", d.partner1, 'maxlength="60" placeholder="e.g. Anjali"')}${f("Partner two", "partner2", d.partner2, 'maxlength="60" placeholder="e.g. Rahul"')}</div>
+    ${f("Wedding date", "date", d.date, 'type="date"')}<p class="note">We'll show a countdown to this date.</p>
+    <div class="grid2">${f("Venue", "venue", d.venue, 'maxlength="200" placeholder="e.g. Guruvayur Temple"')}${f("City", "city", d.city, 'maxlength="80" placeholder="e.g. Thrissur"')}</div>
+    <label for="f_slug">Your web address</label><div class="row" style="flex-wrap:nowrap"><span class="note" style="white-space:nowrap">${esc(DEMO ? "…/w/" : location.host + "/w/")}</span><input id="f_slug" data-slug value="${esc(slugEdit ?? B.slug)}" maxlength="40" pattern="[a-z0-9-]{3,40}"></div>`,
+  design: () => `<label>Colours</label><div class="tiles">${THEMES.map(([id, n, sub, bg, acc]) => `<button type="button" class="tile" data-pick="theme" data-v="${id}" aria-pressed="${d.theme === id}"><div class="sw" style="background:${bg};color:${acc};border:2px solid ${acc}">${esc((d.partner1 || "A")[0])} &amp; ${esc((d.partner2 || "R")[0])}</div><b>${n}</b><small>${sub}</small></button>`).join("")}</div>
+    <label style="margin-top:20px">Lettering for your names</label><div class="tiles">${FONTS.map(([id, n, ff]) => `<button type="button" class="tile" data-pick="font" data-v="${id}" aria-pressed="${d.font === id}"><div class="fontname" style="font-family:${ff};${id === "modern" ? "text-transform:uppercase;font-size:18px;letter-spacing:.1em" : id === "engraved" ? "font-size:19px" : ""}">${esc(d.partner1 || "Anjali")} &amp; ${esc(d.partner2 || "Rahul")}</div><small>${n}</small></button>`).join("")}</div>`,
+  opening: () => `<p class="note">The first thing guests see. It's also the tap that starts your music.</p><div class="tiles">${OPENINGS.map(([id, n, sub, ic]) => `<button type="button" class="tile" data-pick="opening" data-v="${id}" aria-pressed="${d.opening === id}"><div class="op">${ic}</div><b>${n}</b><small>${sub}</small></button>`).join("")}</div>`,
+  music: () => {
+    const groups = {}; B.options.music.forEach((m) => (groups[m.style] ||= []).push(m));
+    return `<p class="note">Tap a track to hear it in the preview.</p>
+    ${Object.entries(groups).map(([g, ms]) => `<label>${esc(g)}</label><div class="tiles">${ms.map((m) => `<button type="button" class="tile" data-pick="music.track" data-v="${esc(m.id)}" aria-pressed="${d.music.track === m.id}"><b>▶ ${esc(m.name)}</b></button>`).join("")}</div>`).join("")}
+    <label>Or</label><div class="tiles"><button type="button" class="tile" data-pick="music.track" data-v="custom" aria-pressed="${d.music.track === "custom"}"><b>Your own song</b><small>Link to an MP3</small></button><button type="button" class="tile" data-pick="music.track" data-v="none" aria-pressed="${d.music.track === "none"}"><b>No music</b></button></div>
+    ${d.music.track === "custom" ? `${f("Link to your MP3 file", "music.custom_url", d.music.custom_url, 'type="url" placeholder="https://…/our-song.mp3"')}<p class="note">Use a song you have the rights to share.</p>` : ""}
+    ${d.music.track !== "none" ? `<div class="grid2">${f("Start from (seconds)", "music.start", d.music.start, 'type="number" min="0" max="600"')}<div><label>Where it plays</label><div class="seg">${[["opening_and_site", "Opening and website"], ["opening_only", "Opening only"]].map(([v, t]) => `<button type="button" data-pick="music.plays" data-v="${v}" aria-pressed="${d.music.plays === v}">${t}</button>`).join("")}</div></div></div>
+      <div class="row" style="margin-top:12px"><button type="button" class="btn sm" id="playBtn">${playing ? "■ Stop" : "▶ Play in preview"}</button></div>` : ""}`;
+  },
+  story: () => `<label for="f_story">Your story</label><textarea id="f_story" data-f="story" maxlength="3000" placeholder="How you met, the proposal, what you're looking forward to…">${esc(d.story)}</textarea>
+    ${f("Wedding hashtag (optional)", "hashtag", d.hashtag, 'maxlength="60" placeholder="#AnjaliWedsRahul"')}
+    <h3 style="margin-top:22px" class="row">Schedule <button type="button" class="btn sm" data-add="schedule" style="margin-left:auto">+ Add event</button></h3><p class="note">We filled this in from your booking. Add haldi, mehendi, sangeet or anything else guests should know.</p>
+    <div class="list">${d.schedule.map((e, i) => `<div class="item"><div class="row"><input data-f="schedule.${i}.name" value="${esc(e.name)}" maxlength="80" aria-label="Event name" style="flex:1;font-weight:700"><button type="button" class="x" data-del="schedule" data-i="${i}" aria-label="Remove event">×</button></div>
+      <div class="grid2"><div><label>Date</label><input type="date" data-f="schedule.${i}.date" value="${esc(e.date)}"></div><div><label>Time</label><input type="time" data-f="schedule.${i}.time" value="${esc(e.time)}"></div></div>
+      <label>Venue</label><input data-f="schedule.${i}.venue" value="${esc(e.venue)}" maxlength="200"><label>Map link (optional)</label><input type="url" data-f="schedule.${i}.map_url" value="${esc(e.map_url)}" placeholder="https://maps.google.com/…"></div>`).join("") || '<p class="note">No events yet.</p>'}</div>`,
+  details: () => `<label for="f_dress">Dress code</label><textarea id="f_dress" data-f="dress_code" maxlength="400" style="min-height:70px" placeholder="e.g. Traditional wear in pastel shades">${esc(d.dress_code)}</textarea>
+    <h3 style="margin-top:22px">Gifts</h3>
+    <label for="f_gm">A note for guests</label><textarea id="f_gm" data-f="gifts.message" maxlength="600" style="min-height:70px" placeholder="Your presence is the best gift. If you'd like to bless us…">${esc(d.gifts.message)}</textarea>
+    <div class="grid2">${f("UPI ID (optional)", "gifts.upi", d.gifts.upi, 'maxlength="80" placeholder="name@upi"')}${f("Gift list link (optional)", "gifts.registry_url", d.gifts.registry_url, 'type="url" placeholder="https://"')}</div>
+    <h3 style="margin-top:22px" class="row">Questions guests ask <button type="button" class="btn sm" data-add="faqs" style="margin-left:auto">+ Add</button></h3>
+    <div class="list">${d.faqs.map((q, i) => `<div class="item"><div class="row"><input data-f="faqs.${i}.q" value="${esc(q.q)}" maxlength="200" placeholder="Question" aria-label="Question" style="flex:1;font-weight:700"><button type="button" class="x" data-del="faqs" data-i="${i}" aria-label="Remove">×</button></div><label>Answer</label><textarea data-f="faqs.${i}.a" maxlength="1000" style="min-height:60px">${esc(q.a)}</textarea></div>`).join("") || '<p class="note">e.g. Is there parking? Where can out-of-town guests stay? Are kids welcome?</p>'}</div>`,
+  rsvp: () => {
+    const r = d.rsvp, s = B.rsvp;
+    return `${tog("rsvp.enabled", "RSVP on your website", "Guests reply online. You see every reply here and in your client portal.", r.enabled)}
+    ${r.enabled ? `
+    <div class="grid2">${f("Reply by (optional)", "rsvp.deadline", r.deadline, 'type="date"')}${f("Your WhatsApp", "rsvp.whatsapp", r.whatsapp, 'type="tel" maxlength="20" placeholder="+91…"')}</div><p class="note">Guests can tap "Message the couple" to reach you on WhatsApp.</p>
+    ${tog("rsvp.password_protected", "Password protection", "Only guests with the password from your invitation can open the site.", r.password_protected)}
+    ${r.password_protected ? `<label for="f_pw">Guest password ${B.has_password && pw === undefined ? '<span class="note">(set; type a new one to change it)</span>' : ""}</label><input id="f_pw" data-pw type="text" maxlength="60" autocomplete="off" placeholder="${B.has_password ? "••••••" : "e.g. AR2027"}">` : ""}
+    ${tog("rsvp.attendance", "Attendance question", "Guests say yes, maybe or no.", r.attendance)}
+    ${tog("rsvp.guest_count", "Guest count", "How many people are coming with them.", r.guest_count)}
+    ${tog("rsvp.blessing", "Blessing message", "Guests can leave a wish. Wishes show on your website.", r.blessing)}
+    <div class="tog" style="display:block"><b>Food preference</b><div class="seg" style="margin-top:8px">${[["off", "Off"], ["optional", "Optional"], ["required", "Required"]].map(([v, t]) => `<button type="button" data-pick="rsvp.dietary" data-v="${v}" aria-pressed="${r.dietary === v}">${t}</button>`).join("")}</div></div>
+    <h3 style="margin-top:18px" class="row">Your own questions <button type="button" class="btn sm" data-add="rsvp.questions" style="margin-left:auto" ${r.questions.length >= 5 ? "disabled" : ""}>+ Add</button></h3>
+    <div class="list">${r.questions.map((q, i) => `<div class="row"><input data-f="rsvp.questions.${i}" value="${esc(q)}" maxlength="200" placeholder="e.g. Arriving by train? Which day?" aria-label="Question ${i + 1}" style="flex:1"><button type="button" class="x" data-del="rsvp.questions" data-i="${i}" aria-label="Remove">×</button></div>`).join("") || '<p class="note">e.g. "Will you need a stay?" or "Song requests for the sangeet?"</p>'}</div>` : ""}
+    <div class="live">${B.published ? `<b style="color:var(--good)">● Your website is live</b>` : `<b>Ready to share?</b><p class="note" style="margin:4px 0 0">Publish to get a link you can send to family and friends. You can keep editing after.</p>`}
+      ${B.published ? `<div class="row" style="margin-top:10px;flex-wrap:nowrap"><input readonly value="${esc(siteUrl())}" aria-label="Your website link"><button type="button" class="btn sm" id="copyLink">Copy</button></div>
+      <div class="row" style="margin-top:10px"><a class="btn sm wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`You're invited to ${d.partner1} & ${d.partner2}'s wedding! ${siteUrl()}`)}">Share on WhatsApp</a><a class="btn sm" href="${esc(siteUrl())}" target="_blank" rel="noopener">Open</a><button type="button" class="btn sm" id="unpublish">Unpublish</button></div>` : ""}</div>
+    <h3 style="margin-top:22px">Replies so far</h3>
+    <div class="stat"><div><b>${s.attending}</b><span>coming</span></div><div><b>${s.guests}</b><span>guests</span></div><div><b>${s.maybe}</b><span>maybe</span></div><div><b>${s.declined}</b><span>can't come</span></div></div>
+    ${Object.keys(s.dietary).length ? `<p class="note">Food: ${Object.entries(s.dietary).map(([k, v]) => `${esc(k)} ${v}`).join(" · ")}</p>` : ""}
+    <div class="resp">${s.list.map((x) => `<div><b>${esc(x.name)}</b> · ${x.attending === "yes" ? `coming (${x.guests})` : x.attending === "maybe" ? "maybe" : "can't come"}${x.dietary ? " · " + esc(x.dietary) : ""}${x.blessing ? `<br><span class="note">“${esc(x.blessing)}”</span>` : ""}</div>`).join("") || '<p class="note">No replies yet. They\'ll appear here as guests RSVP.</p>'}</div>`;
+  },
+};
+
+function draw() {
+  const [id, title] = STEPS[step];
+  $("who").innerHTML = `${esc(d.partner1 || "Your")} &amp; ${esc(d.partner2 || "wedding")}<small>${B.published ? "Live · edits go live when you save" : "Draft · only you can see this"}</small>`;
+  $("viewLive").hidden = !B.published; $("viewLive").href = siteUrl();
+  $("prog").innerHTML = STEPS.map((s, i) => `<button type="button" class="${i <= step ? "on" : ""}" data-go="${i}" aria-label="Step ${i + 1}: ${s[1]}"></button>`).join("");
+  $("step").innerHTML = `<span class="stepk"><b>${step + 1}</b>${title}</span>${STEP[id]()}`;
+  $("back").disabled = step === 0;
+  $("next").textContent = step < STEPS.length - 1 ? "Next →" : B.published ? "Save changes" : "Publish website";
+  const scroll = { story: "story", details: "dress", rsvp: "rsvp", names: "", design: "", opening: "", music: "" }[id];
+  push(false, scroll ? { scroll } : {});
+  bindStep();
+}
+
+/* ---------- editing ---------- */
+const getPath = (path) => path.split(".").reduce((o, k) => o?.[k], d);
+function setPath(path, v) { const ks = path.split("."), last = ks.pop(); const o = ks.reduce((o, k) => o[k], d); o[last] = v; }
+function bindStep() {
+  const box = $("step");
+  box.oninput = (e) => {
+    const el = e.target;
+    if (el.dataset.slug !== undefined) { slugEdit = el.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"); dirty = true; return; }
+    if (el.dataset.pw !== undefined) { pw = el.value; dirty = true; return; }
+    const k = el.dataset.f; if (!k) return;
+    setPath(k, el.type === "checkbox" ? el.checked : el.type === "number" ? Number(el.value) || 0 : el.value);
+    dirty = true; $("saved").textContent = "Unsaved changes";
+    if (el.type === "checkbox") draw(); else push(false);
+  };
+  box.onclick = (e) => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.pick) {
+      setPath(t.dataset.pick, t.dataset.v); dirty = true; $("saved").textContent = "Unsaved changes";
+      const replay = t.dataset.pick === "opening";
+      if (t.dataset.pick === "music.track") { playing = t.dataset.v !== "none"; draw(); push(false, { play: playing }); return; }
+      draw(); if (replay) push(true); return;
+    }
+    if (t.dataset.add) {
+      const list = getPath(t.dataset.add);
+      list.push(t.dataset.add === "schedule" ? { name: "New event", date: "", time: "", venue: "", map_url: "" } : t.dataset.add === "faqs" ? { q: "", a: "" } : "");
+      dirty = true; draw(); return;
+    }
+    if (t.dataset.del) { getPath(t.dataset.del).splice(Number(t.dataset.i), 1); dirty = true; draw(); return; }
+    if (t.id === "playBtn") { playing = !playing; t.textContent = playing ? "■ Stop" : "▶ Play in preview"; push(false, { play: playing }); return; }
+    if (t.id === "copyLink") { navigator.clipboard?.writeText(siteUrl()).then(() => toast("Link copied")); return; }
+    if (t.id === "unpublish") { save(false).then(() => toast("Your website is hidden again")); return; }
+  };
+}
+$("prog").onclick = async (e) => { const g = e.target.dataset.go; if (g === undefined) return; if (dirty && !(await save())) return; step = Number(g); draw(); window.scrollTo(0, 0); };
+$("back").onclick = async () => { if (dirty && !(await save())) return; step = Math.max(0, step - 1); draw(); window.scrollTo(0, 0); };
+$("next").onclick = async () => {
+  if (step < STEPS.length - 1) { if (dirty && !(await save())) return; step++; draw(); window.scrollTo(0, 0); return; }
+  if (!d.partner1 || !d.partner2) { toast("Add both your names first (step 1)"); step = 0; draw(); return; }
+  const was = B.published; if (await save(true)) { toast(was ? "Saved. Your website is updated." : "Your website is live! Share the link with your guests."); }
+};
+async function save(publish) {
+  const clean = structuredClone(d);
+  clean.schedule = clean.schedule.filter((e) => e.name.trim()); clean.faqs = clean.faqs.filter((q) => q.q.trim()); clean.rsvp.questions = clean.rsvp.questions.filter((q) => q.trim());
+  const body = { data: clean };
+  if (slugEdit !== undefined && slugEdit !== B.slug) body.slug = slugEdit;
+  if (pw !== undefined) body.password = pw.trim() || null;
+  if (!clean.rsvp.password_protected && B.has_password) body.password = null;
+  if (publish !== undefined) body.publish = publish;
+  $("next").disabled = true;
+  try {
+    B = await api("PUT", body); d = B.data; slugEdit = undefined; pw = undefined; dirty = false;
+    $("saved").textContent = "Saved"; draw(); return true;
+  } catch (err) { toast(err.message); $("saved").textContent = err.message; return false; }
+  finally { $("next").disabled = false; }
+}
+window.addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ---------- boot ---------- */
+(async () => {
+  const s = await fetch(DEMO ? "/api/site" : "/api/site").then((r) => r.json()).catch(() => null);
+  if (s?.studio?.studio?.name) { $("studioName").textContent = s.studio.studio.name; document.title = "Wedding website · " + s.studio.studio.name; }
+  if (DEMO) { $("demoBar").hidden = false; $("demoCodes").textContent = window.DEMO_API.websiteCodes().join(" or "); }
+  const fromLink = (location.hash.match(/code=(\d{6})/) || [])[1];
+  let saved = null; try { saved = sessionStorage.getItem("wedsite_code"); } catch {}
+  const c = fromLink || saved;
+  if (c) { $("code").value = c; code = c; try { B = await api("GET"); start(); } catch { if (fromLink) $("codeErr").textContent = "That code didn't work. Check it with your photographer."; } }
+  else $("code").focus();
+})();
+}
+</script>
+</body>
+</html>
